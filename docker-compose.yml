@@ -1,0 +1,48 @@
+services:
+  vote-service:
+    build: ./vote-service
+    container_name: pulsecampus-vote
+    ports:
+      - "5001:5001"
+    environment:
+      - HOST_PIN=${HOST_PIN:?Set HOST_PIN in your .env file}
+    volumes:
+      - vote_data:/data
+    restart: always
+
+  wall-service:
+    build: ./wall-service
+    container_name: pulsecampus-wall
+    ports:
+      - "5002:5002"
+    environment:
+      - HOST_PIN=${HOST_PIN:?Set HOST_PIN in your .env file}
+      - REQUIRE_APPROVAL=${REQUIRE_APPROVAL:-true}
+    volumes:
+      - wall_data:/data
+    restart: always
+
+  quiz-service:
+    build: ./quiz-service
+    container_name: pulsecampus-quiz
+    ports:
+      - "5003:5003"
+    environment:
+      - HOST_PIN=${HOST_PIN:?Set HOST_PIN in your .env file}
+    volumes:
+      - quiz_data:/data
+    restart: always
+
+  frontend:
+    image: nginx:alpine
+    container_name: pulsecampus-ui
+    ports:
+      - "80:80"
+    volumes:
+      - ./frontend:/usr/share/nginx/html:ro
+    restart: always
+
+volumes:
+  vote_data:
+  wall_data:
+  quiz_data:

@@ -1,0 +1,3202 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>PulseCampus Live — Cloud Interactive Platform</title>
+    <script>
+      (function () {
+        try {
+          var saved = localStorage.getItem("pc_theme");
+          var prefersLight =
+            window.matchMedia &&
+            window.matchMedia("(prefers-color-scheme: light)").matches;
+          var theme =
+            saved === "light" || saved === "dark"
+              ? saved
+              : prefersLight
+                ? "light"
+                : "dark";
+          document.documentElement.setAttribute("data-theme", theme);
+        } catch (e) {}
+      })();
+    </script>
+    <style>
+      /* ========== NIGHT THEME (DEFAULT): ELECTRIC CLOUD BLUE + CRIMSON AURA ========== */
+      :root,
+      :root[data-theme="dark"] {
+        color-scheme: dark;
+        --bg: #050c20;
+        --bg-grad:
+          radial-gradient(
+            ellipse 80% 52% at 50% -14%,
+            rgba(37, 99, 235, 0.44),
+            transparent 64%
+          ),
+          radial-gradient(
+            ellipse 52% 40% at 8% 38%,
+            rgba(14, 165, 233, 0.22),
+            transparent 62%
+          ),
+          radial-gradient(
+            ellipse 54% 44% at 92% 76%,
+            rgba(225, 29, 72, 0.3),
+            transparent 64%
+          ),
+          radial-gradient(
+            ellipse 38% 30% at 84% 12%,
+            rgba(244, 63, 94, 0.18),
+            transparent 62%
+          ),
+          linear-gradient(180deg, #06102b 0%, #050c20 55%, #09081a 100%);
+
+        --grid-line-a: rgba(56, 189, 248, 0.2);
+        --grid-line-b: rgba(244, 63, 94, 0.18);
+        --horizon-glow: linear-gradient(
+          90deg,
+          transparent 0%,
+          rgba(56, 189, 248, 0.55) 30%,
+          rgba(244, 63, 94, 0.55) 72%,
+          transparent 100%
+        );
+
+        --surface: #0d1a38;
+        --surface-card: linear-gradient(
+          160deg,
+          rgba(19, 36, 74, 0.96) 0%,
+          rgba(11, 22, 48, 0.97) 68%,
+          rgba(26, 15, 38, 0.97) 100%
+        );
+        --surface-header: linear-gradient(
+          165deg,
+          rgba(20, 38, 78, 0.96) 0%,
+          rgba(11, 21, 46, 0.96) 72%,
+          rgba(32, 14, 36, 0.96) 100%
+        );
+        --surface-2: #13254c;
+        --surface-3: #1b3266;
+        --panel-inset: rgba(5, 11, 28, 0.72);
+        --input-bg: #08132b;
+        --modal-bg: linear-gradient(
+          165deg,
+          #13254c 0%,
+          #0c1836 70%,
+          #20122c 100%
+        );
+        --modal-backdrop: rgba(3, 6, 18, 0.8);
+
+        --border-rim: linear-gradient(
+          125deg,
+          rgba(56, 189, 248, 0.62) 0%,
+          rgba(59, 130, 246, 0.26) 46%,
+          rgba(244, 63, 94, 0.62) 100%
+        );
+        --border-subtle: rgba(147, 197, 253, 0.18);
+        --border-hi: rgba(96, 165, 250, 0.52);
+
+        --text: #f3f8ff;
+        --text-strong: #ffffff;
+        --muted: #9eb4dc;
+        --author-col: #dbeafe;
+        --tag-bg: rgba(59, 130, 246, 0.22);
+        --tag-col: #93c5fd;
+        --id-bg: rgba(148, 197, 255, 0.14);
+        --id-col: #e0f2fe;
+
+        --cloud-sky: #38bdf8;
+        --cloud-blue: #2563eb;
+        --cloud-cobalt: #1d4ed8;
+        --aura-red: #f43f5e;
+        --aura-crimson: #e11d48;
+        --emerald: #10b981;
+        --amber: #f59e0b;
+
+        --bevel-btn: #04091a;
+        --bevel-primary: #172554;
+        --bevel-stage: #050b1c;
+        --stage-shadow:
+          0 30px 64px -22px rgba(0, 0, 0, 0.82),
+          0 10px 0 -4px var(--bevel-stage),
+          -16px 10px 52px -24px rgba(37, 99, 235, 0.52),
+          18px 12px 54px -22px rgba(225, 29, 72, 0.42),
+          inset 0 1px 0 rgba(219, 234, 254, 0.2);
+        --header-shadow:
+          0 20px 42px -18px rgba(0, 0, 0, 0.78),
+          -12px 0 34px -18px rgba(56, 189, 248, 0.48),
+          14px 0 36px -18px rgba(244, 63, 94, 0.42),
+          inset 0 1px 0 rgba(219, 234, 254, 0.22);
+
+        --pass-bg: linear-gradient(
+          95deg,
+          rgba(37, 99, 235, 0.28) 0%,
+          rgba(15, 29, 62, 0.92) 55%,
+          rgba(225, 29, 72, 0.22) 100%
+        );
+        --pass-border: rgba(96, 165, 250, 0.42);
+        --tab-bg: linear-gradient(180deg, #13254b, #0c1834);
+        --tab-active-bg: linear-gradient(
+          135deg,
+          #1e40af 0%,
+          #1d4ed8 58%,
+          #be123c 135%
+        );
+        --tab-active-bevel: #172554;
+        --tab-active-shadow:
+          0 5px 0 var(--tab-active-bevel),
+          0 14px 28px -10px rgba(37, 99, 235, 0.58),
+          0 8px 22px -12px rgba(244, 63, 94, 0.55);
+
+        --tile-bg: linear-gradient(168deg, #172c59, #0e1c3b);
+        --tile-hover-shadow:
+          0 10px 0 #04091a, 0 20px 34px -14px rgba(0, 0, 0, 0.88);
+        --featured-bg: linear-gradient(
+          135deg,
+          rgba(244, 63, 94, 0.18),
+          rgba(29, 78, 216, 0.18)
+        );
+        --r1-bg: linear-gradient(
+          90deg,
+          rgba(37, 99, 235, 0.28),
+          rgba(225, 29, 72, 0.2)
+        );
+        --host-bar-bg: rgba(245, 158, 11, 0.12);
+        --host-bar-border: rgba(245, 158, 11, 0.42);
+        --host-bar-text: #fde68a;
+        --host-queue-bg: rgba(244, 63, 94, 0.12);
+        --host-queue-border: rgba(244, 63, 94, 0.42);
+        --host-queue-text: #fecdd3;
+        --offline-bg: rgba(26, 7, 17, 0.95);
+        --offline-text: #f1f5f9;
+        --glare-color: rgba(125, 211, 252, 0.12);
+        --toast-bg: linear-gradient(95deg, #163069, #4c1130);
+        --toast-col: #ffffff;
+        --live-bg: rgba(244, 63, 94, 0.18);
+        --live-col: #fecdd3;
+        --live-border: rgba(244, 63, 94, 0.55);
+
+        --opt-1: #38bdf8;
+        --opt-2: #60a5fa;
+        --opt-3: #818cf8;
+        --opt-4: #fb7185;
+
+        --toggle-track: #071126;
+        --toggle-thumb-bg: linear-gradient(135deg, #2563eb, #e11d48);
+        --toggle-thumb-x: 32px;
+        --sun-col: #64748b;
+        --moon-col: #ffffff;
+        --stat-bg: rgba(59, 130, 246, 0.18);
+        --stat-col: #e0f2fe;
+        --stat-border: rgba(96, 165, 250, 0.36);
+        --selected-bg: linear-gradient(
+          135deg,
+          rgba(56, 189, 248, 0.25),
+          rgba(37, 99, 235, 0.28)
+        );
+        --selected-col: #f0f9ff;
+        --score-grad: linear-gradient(90deg, #38bdf8, #93c5fd 52%, #fb7185);
+      }
+
+      /* ========== DAY THEME: SUNLIT CLOUD SKY + COBALT & CORAL CRIMSON ========== */
+      :root[data-theme="light"] {
+        color-scheme: light;
+        --bg: #e7f1ff;
+        --bg-grad:
+          radial-gradient(
+            ellipse 84% 52% at 50% -14%,
+            rgba(56, 189, 248, 0.42),
+            transparent 64%
+          ),
+          radial-gradient(
+            ellipse 52% 40% at 8% 36%,
+            rgba(59, 130, 246, 0.16),
+            transparent 64%
+          ),
+          radial-gradient(
+            ellipse 52% 44% at 94% 80%,
+            rgba(244, 63, 94, 0.18),
+            transparent 64%
+          ),
+          radial-gradient(
+            ellipse 36% 28% at 86% 8%,
+            rgba(251, 113, 133, 0.16),
+            transparent 64%
+          ),
+          linear-gradient(180deg, #dff0ff 0%, #f1f6ff 54%, #fff2f5 100%);
+
+        --grid-line-a: rgba(37, 99, 235, 0.13);
+        --grid-line-b: rgba(225, 29, 72, 0.11);
+        --horizon-glow: linear-gradient(
+          90deg,
+          transparent 0%,
+          rgba(37, 99, 235, 0.42) 30%,
+          rgba(225, 29, 72, 0.36) 72%,
+          transparent 100%
+        );
+
+        --surface: #ffffff;
+        --surface-card: linear-gradient(
+          162deg,
+          #ffffff 0%,
+          #f7faff 70%,
+          #fff6f8 100%
+        );
+        --surface-header: linear-gradient(
+          165deg,
+          #ffffff 0%,
+          #f4f9ff 74%,
+          #fff4f6 100%
+        );
+        --surface-2: #ffffff;
+        --surface-3: #edf4ff;
+        --panel-inset: #f2f7ff;
+        --input-bg: #ffffff;
+        --modal-bg: linear-gradient(
+          165deg,
+          #ffffff 0%,
+          #f5f9ff 72%,
+          #fff5f7 100%
+        );
+        --modal-backdrop: rgba(15, 23, 42, 0.52);
+
+        --border-rim: linear-gradient(
+          125deg,
+          rgba(37, 99, 235, 0.55) 0%,
+          rgba(56, 189, 248, 0.35) 48%,
+          rgba(225, 29, 72, 0.48) 100%
+        );
+        --border-subtle: rgba(37, 99, 235, 0.16);
+        --border-hi: rgba(37, 99, 235, 0.46);
+
+        --text: #0d1d3b;
+        --text-strong: #061229;
+        --muted: #4b628c;
+        --author-col: #0f2554;
+        --tag-bg: rgba(37, 99, 235, 0.11);
+        --tag-col: #1d4ed8;
+        --id-bg: rgba(15, 23, 42, 0.07);
+        --id-col: #1e3a8a;
+
+        --cloud-sky: #0284c7;
+        --cloud-blue: #2563eb;
+        --cloud-cobalt: #1d4ed8;
+        --aura-red: #e11d48;
+        --aura-crimson: #be123c;
+        --emerald: #059669;
+        --amber: #d97706;
+
+        --bevel-btn: #cbd9f0;
+        --bevel-primary: #1e3a8a;
+        --bevel-stage: #d2e0f5;
+        --stage-shadow:
+          0 26px 54px -24px rgba(15, 23, 42, 0.18),
+          0 8px 0 -3px var(--bevel-stage),
+          -14px 10px 44px -24px rgba(37, 99, 235, 0.24),
+          16px 12px 46px -22px rgba(225, 29, 72, 0.18);
+        --header-shadow:
+          0 18px 34px -20px rgba(15, 23, 42, 0.16),
+          -10px 0 28px -18px rgba(37, 99, 235, 0.26),
+          12px 0 30px -18px rgba(225, 29, 72, 0.22);
+
+        --pass-bg: linear-gradient(
+          95deg,
+          rgba(37, 99, 235, 0.11) 0%,
+          #ffffff 55%,
+          rgba(225, 29, 72, 0.09) 100%
+        );
+        --pass-border: rgba(37, 99, 235, 0.28);
+        --tab-bg: linear-gradient(180deg, #ffffff, #f2f7ff);
+        --tab-active-bg: linear-gradient(
+          135deg,
+          #2563eb 0%,
+          #1d4ed8 58%,
+          #e11d48 135%
+        );
+        --tab-active-bevel: #1e3a8a;
+        --tab-active-shadow:
+          0 5px 0 var(--tab-active-bevel),
+          0 12px 24px -10px rgba(37, 99, 235, 0.42),
+          0 6px 18px -10px rgba(225, 29, 72, 0.34);
+
+        --tile-bg: linear-gradient(170deg, #ffffff, #f4f8ff);
+        --tile-hover-shadow:
+          0 9px 0 #c9d9f2, 0 18px 30px -14px rgba(37, 99, 235, 0.22);
+        --featured-bg: linear-gradient(
+          135deg,
+          rgba(225, 29, 72, 0.08),
+          rgba(37, 99, 235, 0.07)
+        );
+        --r1-bg: linear-gradient(
+          90deg,
+          rgba(37, 99, 235, 0.11),
+          rgba(225, 29, 72, 0.09)
+        );
+        --host-bar-bg: rgba(245, 158, 11, 0.12);
+        --host-bar-border: rgba(217, 119, 6, 0.38);
+        --host-bar-text: #92400e;
+        --host-queue-bg: rgba(225, 29, 72, 0.07);
+        --host-queue-border: rgba(225, 29, 72, 0.32);
+        --host-queue-text: #9f1239;
+        --offline-bg: rgba(255, 241, 244, 0.96);
+        --offline-text: #3f0e1c;
+        --glare-color: rgba(37, 99, 235, 0.07);
+        --toast-bg: linear-gradient(95deg, #1d4ed8, #be123c);
+        --toast-col: #ffffff;
+        --live-bg: rgba(225, 29, 72, 0.11);
+        --live-col: #be123c;
+        --live-border: rgba(225, 29, 72, 0.38);
+
+        --opt-1: #0284c7;
+        --opt-2: #2563eb;
+        --opt-3: #4f46e5;
+        --opt-4: #e11d48;
+
+        --toggle-track: #e1ecff;
+        --toggle-thumb-bg: linear-gradient(135deg, #f59e0b, #fb7185);
+        --toggle-thumb-x: 0px;
+        --sun-col: #ffffff;
+        --moon-col: #475569;
+        --stat-bg: rgba(37, 99, 235, 0.09);
+        --stat-col: #1e3a8a;
+        --stat-border: rgba(37, 99, 235, 0.25);
+        --selected-bg: linear-gradient(
+          135deg,
+          rgba(2, 132, 199, 0.14),
+          rgba(37, 99, 235, 0.14)
+        );
+        --selected-col: #0c2c66;
+        --score-grad: linear-gradient(90deg, #0284c7, #2563eb 52%, #e11d48);
+      }
+
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+
+      body {
+        min-height: 100vh;
+        font-family: var(--font);
+        color: var(--text);
+        background-color: var(--bg);
+        background-image: var(--bg-grad);
+        background-attachment: fixed;
+        overflow-x: hidden;
+        -webkit-font-smoothing: antialiased;
+        transition:
+          background-color 0.28s ease,
+          color 0.25s ease;
+      }
+
+      /* ========== LIGHTWEIGHT GPU PERSPECTIVE HORIZON GRID ========== */
+      .sky-scene {
+        position: fixed;
+        inset: 0;
+        z-index: 0;
+        overflow: hidden;
+        pointer-events: none;
+      }
+      .horizon-line {
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: 34vh;
+        height: 2px;
+        background: var(--horizon-glow);
+        opacity: 0.8;
+      }
+      .grid-floor {
+        position: absolute;
+        left: -30%;
+        right: -30%;
+        bottom: -14vh;
+        height: 54vh;
+        background-image:
+          linear-gradient(to right, var(--grid-line-a) 1px, transparent 1px),
+          linear-gradient(to bottom, var(--grid-line-b) 1px, transparent 1px);
+        background-size: 64px 64px;
+        transform: perspective(560px) rotateX(66deg) translateY(0);
+        transform-origin: center bottom;
+        mask-image: linear-gradient(
+          to top,
+          rgba(0, 0, 0, 0.85) 12%,
+          transparent 94%
+        );
+        -webkit-mask-image: linear-gradient(
+          to top,
+          rgba(0, 0, 0, 0.85) 12%,
+          transparent 94%
+        );
+        animation: gridDrift 10s linear infinite;
+        will-change: transform;
+      }
+      @keyframes gridDrift {
+        from {
+          transform: perspective(560px) rotateX(66deg) translateY(0);
+        }
+        to {
+          transform: perspective(560px) rotateX(66deg) translateY(64px);
+        }
+      }
+
+      /* Subtle floating cloud silhouettes (crisp inline SVGs, zero blur cost) */
+      .cloud-drift {
+        position: absolute;
+        color: rgba(56, 189, 248, 0.14);
+        will-change: transform;
+        animation: cloudFloat 16s ease-in-out infinite alternate;
+      }
+      :root[data-theme="light"] .cloud-drift {
+        color: rgba(37, 99, 235, 0.1);
+      }
+      .cloud-1 {
+        top: 6%;
+        left: 3%;
+        width: 170px;
+      }
+      .cloud-2 {
+        top: 14%;
+        right: 4%;
+        width: 190px;
+        color: rgba(244, 63, 94, 0.12);
+        animation-delay: -7s;
+        animation-duration: 20s;
+      }
+      :root[data-theme="light"] .cloud-2 {
+        color: rgba(225, 29, 72, 0.09);
+      }
+      @keyframes cloudFloat {
+        from {
+          transform: translate3d(0, 0, 0);
+        }
+        to {
+          transform: translate3d(26px, -10px, 0);
+        }
+      }
+
+      .app {
+        position: relative;
+        z-index: 1;
+        max-width: 1050px;
+        margin: 0 auto;
+        padding: 18px 16px 48px;
+      }
+
+      /* ========== HEADER ========== */
+      .header {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 14px 18px;
+        border-radius: 20px;
+        border: 1.5px solid transparent;
+        background:
+          var(--surface-header) padding-box,
+          var(--border-rim) border-box;
+        box-shadow: var(--header-shadow);
+        margin-bottom: 13px;
+        transition:
+          background 0.25s ease,
+          box-shadow 0.25s ease;
+      }
+
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+      }
+      .logo-3d {
+        width: 44px;
+        height: 44px;
+        border-radius: 13px;
+        display: grid;
+        place-items: center;
+        color: #ffffff;
+        background: linear-gradient(
+          140deg,
+          #38bdf8 0%,
+          #2563eb 50%,
+          #e11d48 112%
+        );
+        box-shadow:
+          0 4px 0 #1e3a8a,
+          0 10px 22px -6px rgba(37, 99, 235, 0.55),
+          0 4px 18px -4px rgba(225, 29, 72, 0.48),
+          inset 0 1px 0 rgba(255, 255, 255, 0.65);
+        transform: perspective(360px) rotateY(-8deg) rotateX(4deg);
+        transition: transform 0.25s var(--ease);
+      }
+      .brand:hover .logo-3d {
+        transform: perspective(360px) rotateY(10deg) rotateX(-5deg)
+          translateY(-1px);
+      }
+
+      .brand-name {
+        font-size: 1.18rem;
+        font-weight: 800;
+        letter-spacing: -0.025em;
+        color: var(--text-strong);
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+      .live-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        font-family: var(--mono);
+        font-size: 0.6rem;
+        font-weight: 800;
+        letter-spacing: 0.08em;
+        color: var(--live-col);
+        background: var(--live-bg);
+        border: 1px solid var(--live-border);
+        padding: 2px 8px;
+        border-radius: 999px;
+      }
+      .live-dot {
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        background: var(--aura-red);
+        box-shadow: 0 0 8px var(--aura-red);
+        animation: livePulse 1.5s ease-in-out infinite;
+      }
+      @keyframes livePulse {
+        0%,
+        100% {
+          transform: scale(1);
+          opacity: 1;
+        }
+        50% {
+          transform: scale(1.45);
+          opacity: 0.55;
+        }
+      }
+      .brand-sub {
+        font-size: 0.74rem;
+        color: var(--muted);
+        font-weight: 500;
+      }
+
+      .header-actions {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        flex-wrap: wrap;
+      }
+
+      .health-strip {
+        display: flex;
+        align-items: center;
+        gap: 9px;
+        padding: 6px 11px;
+        border-radius: 11px;
+        background: var(--panel-inset);
+        border: 1px solid var(--border-subtle);
+        font-family: var(--mono);
+        font-size: 0.69rem;
+        color: var(--muted);
+      }
+      .h-item {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        white-space: nowrap;
+      }
+      .h-dot {
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+        background: #64748b;
+      }
+      .h-item.up .h-dot {
+        background: var(--emerald);
+        box-shadow: 0 0 8px rgba(16, 185, 129, 0.75);
+      }
+      .h-item.down {
+        color: var(--aura-red);
+        font-weight: 700;
+      }
+      .h-item.down .h-dot {
+        background: var(--aura-red);
+        box-shadow: 0 0 8px rgba(244, 63, 94, 0.85);
+      }
+
+      /* ========== SLIDING DAY / NIGHT TOGGLE ========== */
+      .theme-toggle {
+        position: relative;
+        display: inline-grid;
+        grid-template-columns: 1fr 1fr;
+        align-items: center;
+        width: 68px;
+        height: 36px;
+        padding: 3px;
+        border-radius: 999px;
+        border: 1px solid var(--border-hi);
+        background: var(--toggle-track);
+        cursor: pointer;
+        box-shadow:
+          inset 0 2px 6px rgba(0, 0, 0, 0.28),
+          0 3px 0 var(--bevel-btn);
+        transition:
+          transform 0.16s var(--ease),
+          border-color 0.2s ease;
+      }
+      .theme-toggle:hover {
+        transform: translateY(-2px);
+      }
+      .theme-toggle:active {
+        transform: translateY(1px);
+      }
+      .theme-thumb {
+        position: absolute;
+        top: 3px;
+        left: 3px;
+        width: 28px;
+        height: 28px;
+        border-radius: 50%;
+        background: var(--toggle-thumb-bg);
+        transform: translateX(var(--toggle-thumb-x));
+        transition:
+          transform 0.28s var(--ease),
+          background 0.25s ease;
+        box-shadow: 0 3px 10px rgba(0, 0, 0, 0.35);
+      }
+      .theme-icon {
+        position: relative;
+        z-index: 1;
+        display: grid;
+        place-items: center;
+        width: 100%;
+        height: 100%;
+        transition: color 0.25s ease;
+      }
+      .icon-sun {
+        color: var(--sun-col);
+      }
+      .icon-moon {
+        color: var(--moon-col);
+      }
+
+      /* ========== DIGITAL ENTRY PASS BAR ========== */
+      .pass-bar {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        padding: 11px 16px;
+        border-radius: 15px;
+        background: var(--pass-bg);
+        border: 1px solid var(--pass-border);
+        margin-bottom: 13px;
+      }
+      .pass-identity {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 8px;
+        font-size: 0.85rem;
+      }
+      .pass-code {
+        font-family: var(--mono);
+        font-size: 0.78rem;
+        font-weight: 800;
+        letter-spacing: 0.06em;
+        padding: 4px 11px;
+        border-radius: 8px;
+        color: #ffffff;
+        background: linear-gradient(
+          135deg,
+          #2563eb 0%,
+          #0284c7 65%,
+          #e11d48 140%
+        );
+        box-shadow:
+          0 4px 12px -4px rgba(37, 99, 235, 0.55),
+          inset 0 1px 0 rgba(255, 255, 255, 0.35);
+      }
+      .pass-name-pill {
+        font-weight: 700;
+        color: var(--text-strong);
+      }
+      .pass-hint {
+        font-size: 0.76rem;
+        color: var(--muted);
+      }
+
+      /* ========== HOST CONTROL BAR ========== */
+      .host-bar {
+        display: none;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        padding: 12px 15px;
+        border-radius: 14px;
+        background: var(--host-bar-bg);
+        border: 1px solid var(--host-bar-border);
+        margin-bottom: 13px;
+      }
+      .host-bar.open {
+        display: flex;
+      }
+      .host-bar-title {
+        font-size: 0.8rem;
+        font-weight: 800;
+        color: var(--host-bar-text);
+      }
+      .host-bar-group {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 7px;
+        align-items: center;
+      }
+
+      /* ========== TACTILE 3D BUTTONS ========== */
+      .btn {
+        border: 1px solid var(--border-subtle);
+        border-radius: 11px;
+        padding: 8px 13px;
+        font-family: var(--font);
+        font-size: 0.81rem;
+        font-weight: 700;
+        color: var(--text);
+        background: var(--surface-2);
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        transition:
+          transform 0.15s var(--ease),
+          box-shadow 0.15s var(--ease),
+          border-color 0.2s ease;
+        box-shadow:
+          0 3px 0 var(--bevel-btn),
+          inset 0 1px 0 rgba(255, 255, 255, 0.14);
+      }
+      .btn:hover {
+        border-color: var(--border-hi);
+        transform: translateY(-2px);
+        box-shadow:
+          0 5px 0 var(--bevel-btn),
+          0 8px 18px -8px rgba(37, 99, 235, 0.35);
+      }
+      .btn:active {
+        transform: translateY(2px);
+        box-shadow: 0 1px 0 var(--bevel-btn);
+      }
+      .btn:disabled {
+        opacity: 0.55;
+        cursor: not-allowed;
+        transform: none;
+      }
+
+      .btn-primary {
+        border-color: rgba(125, 211, 252, 0.55);
+        color: #ffffff;
+        background: linear-gradient(
+          125deg,
+          #2563eb 0%,
+          #0284c7 52%,
+          #e11d48 128%
+        );
+        box-shadow:
+          0 4px 0 var(--bevel-primary),
+          0 10px 22px -8px rgba(37, 99, 235, 0.58),
+          0 4px 14px -8px rgba(225, 29, 72, 0.52),
+          inset 0 1px 0 rgba(255, 255, 255, 0.38);
+      }
+      .btn-primary:hover {
+        border-color: rgba(186, 230, 253, 0.8);
+        box-shadow:
+          0 6px 0 var(--bevel-primary),
+          0 14px 26px -8px rgba(56, 189, 248, 0.55),
+          0 6px 18px -8px rgba(244, 63, 94, 0.58),
+          inset 0 1px 0 rgba(255, 255, 255, 0.5);
+      }
+      .btn-primary:active {
+        box-shadow: 0 1px 0 var(--bevel-primary);
+      }
+      .btn-sm {
+        padding: 6px 10px;
+        font-size: 0.74rem;
+        border-radius: 9px;
+      }
+      .btn-host.unlocked {
+        border-color: rgba(16, 185, 129, 0.55);
+        background: rgba(16, 185, 129, 0.16);
+        color: var(--emerald);
+      }
+      .btn-approve {
+        background: rgba(16, 185, 129, 0.18);
+        border-color: rgba(16, 185, 129, 0.45);
+        color: var(--emerald);
+      }
+      .btn-star {
+        background: rgba(245, 158, 11, 0.15);
+        border-color: rgba(245, 158, 11, 0.45);
+        color: var(--amber);
+      }
+      .btn-star.on {
+        background: var(--amber);
+        color: #1b1000;
+        border-color: var(--amber);
+      }
+      .btn-danger {
+        background: rgba(244, 63, 94, 0.14);
+        border-color: rgba(244, 63, 94, 0.45);
+        color: var(--aura-red);
+      }
+
+      /* ========== 3D SEGMENTED NAV TABS ========== */
+      .nav-tabs {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 10px;
+        margin-bottom: 18px;
+      }
+      .tab-btn {
+        border: 1px solid var(--border-subtle);
+        border-radius: 16px;
+        padding: 13px 14px;
+        background: var(--tab-bg);
+        color: var(--muted);
+        font-family: var(--font);
+        font-size: 0.92rem;
+        font-weight: 800;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        box-shadow:
+          0 5px 0 var(--bevel-btn),
+          inset 0 1px 0 rgba(255, 255, 255, 0.12);
+        transition:
+          transform 0.18s var(--ease),
+          box-shadow 0.18s var(--ease),
+          color 0.18s ease,
+          border-color 0.18s ease;
+      }
+      .tab-btn:hover {
+        color: var(--text-strong);
+        transform: translateY(-2px);
+        border-color: var(--border-hi);
+      }
+      .tab-btn.active {
+        color: #ffffff;
+        border-color: rgba(125, 211, 252, 0.65);
+        background: var(--tab-active-bg);
+        box-shadow: var(--tab-active-shadow);
+      }
+      .tab-btn:active {
+        transform: translateY(3px);
+        box-shadow: 0 2px 0 var(--bevel-btn);
+      }
+      .tab-num {
+        font-family: var(--mono);
+        font-size: 0.68rem;
+        padding: 2px 6px;
+        border-radius: 6px;
+        background: rgba(147, 197, 253, 0.15);
+      }
+      .tab-btn.active .tab-num {
+        background: rgba(255, 255, 255, 0.22);
+        color: #ffffff;
+      }
+      .pending-dot {
+        font-family: var(--mono);
+        font-size: 0.66rem;
+        padding: 2px 7px;
+        border-radius: 999px;
+        background: var(--aura-red);
+        color: #fff;
+        font-weight: 800;
+        display: none;
+      }
+      .pending-dot.show {
+        display: inline-block;
+      }
+
+      /* ========== HERO 3D STAGE CARD (GRADIENT RIM BORDER) ========== */
+      .stage-perspective {
+        perspective: 1400px;
+      }
+      .stage-card {
+        position: relative;
+        display: none;
+        border-radius: 24px;
+        padding: 28px;
+        border: 1.5px solid transparent;
+        background:
+          var(--surface-card) padding-box,
+          var(--border-rim) border-box;
+        box-shadow: var(--stage-shadow);
+        transform-style: preserve-3d;
+        will-change: transform;
+        transition:
+          transform 0.18s var(--ease),
+          background 0.25s ease,
+          box-shadow 0.25s ease;
+      }
+      .stage-card.active {
+        display: block;
+        animation: stageEnter 0.38s var(--ease);
+      }
+      @keyframes stageEnter {
+        from {
+          opacity: 0;
+          transform: perspective(1200px) rotateX(6deg) translateY(14px)
+            scale(0.985);
+        }
+        to {
+          opacity: 1;
+          transform: perspective(1200px) rotateX(0deg) translateY(0) scale(1);
+        }
+      }
+      .stage-glare {
+        position: absolute;
+        inset: 0;
+        border-radius: 22px;
+        pointer-events: none;
+        opacity: 0;
+        transition: opacity 0.25s ease;
+        background: radial-gradient(
+          440px circle at var(--gx, 50%) var(--gy, 20%),
+          var(--glare-color),
+          rgba(244, 63, 94, 0.04) 48%,
+          transparent 70%
+        );
+      }
+      .stage-card:hover .stage-glare {
+        opacity: 1;
+      }
+
+      .stage-head {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 12px;
+        margin-bottom: 22px;
+        transform: translateZ(18px);
+      }
+      .kicker {
+        font-family: var(--mono);
+        font-size: 0.71rem;
+        font-weight: 700;
+        letter-spacing: 0.11em;
+        text-transform: uppercase;
+        color: var(--cloud-sky);
+        margin-bottom: 4px;
+      }
+      .stage-title {
+        font-size: clamp(1.36rem, 2.8vw, 1.84rem);
+        font-weight: 800;
+        letter-spacing: -0.025em;
+        line-height: 1.2;
+        color: var(--text-strong);
+      }
+      .stage-sub {
+        font-size: 0.89rem;
+        color: var(--muted);
+        margin-top: 6px;
+      }
+      .pill-stat {
+        font-family: var(--mono);
+        font-size: 0.75rem;
+        font-weight: 700;
+        padding: 6px 13px;
+        border-radius: 999px;
+        background: var(--stat-bg);
+        color: var(--stat-col);
+        border: 1px solid var(--stat-border);
+        white-space: nowrap;
+      }
+      .pill-closed {
+        background: var(--live-bg);
+        border-color: var(--live-border);
+        color: var(--live-col);
+      }
+
+      .offline-overlay {
+        display: none;
+        position: absolute;
+        inset: 0;
+        z-index: 20;
+        border-radius: 22px;
+        background: var(--offline-bg);
+        border: 1.5px solid var(--aura-red);
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        text-align: center;
+        padding: 32px;
+        gap: 12px;
+        color: var(--offline-text);
+      }
+      .stage-card.is-offline .offline-overlay {
+        display: flex;
+      }
+      .spinner {
+        width: 44px;
+        height: 44px;
+        border-radius: 50%;
+        border: 3px solid rgba(244, 63, 94, 0.25);
+        border-top-color: var(--aura-red);
+        animation: spin 0.85s linear infinite;
+      }
+      @keyframes spin {
+        to {
+          transform: rotate(360deg);
+        }
+      }
+
+      /* ========== 01: POLL ========== */
+      .poll-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 16px;
+        transform: translateZ(14px);
+      }
+      .poll-tile {
+        position: relative;
+        text-align: left;
+        width: 100%;
+        padding: 20px 19px 17px;
+        border-radius: 18px;
+        border: 1px solid var(--border-subtle);
+        background: var(--tile-bg);
+        color: var(--text);
+        font-family: var(--font);
+        cursor: pointer;
+        box-shadow:
+          0 6px 0 var(--bevel-btn),
+          0 12px 24px -14px rgba(0, 0, 0, 0.35),
+          inset 0 1px 0 rgba(255, 255, 255, 0.14);
+        transition:
+          transform 0.18s var(--ease),
+          border-color 0.2s ease,
+          box-shadow 0.18s var(--ease);
+      }
+      .poll-tile:hover:not(:disabled) {
+        transform: translateY(-4px) scale(1.01);
+        border-color: var(--c, var(--cloud-sky));
+        box-shadow:
+          var(--tile-hover-shadow),
+          0 0 0 1.5px var(--c, var(--cloud-sky));
+      }
+      .poll-tile:active:not(:disabled) {
+        transform: translateY(3px);
+        box-shadow: 0 2px 0 var(--bevel-btn);
+      }
+      .poll-tile.chosen {
+        border-color: var(--c, var(--cloud-sky));
+        box-shadow:
+          0 6px 0 var(--bevel-btn),
+          0 0 0 1.5px var(--c, var(--cloud-sky)),
+          0 12px 26px -14px var(--c, var(--cloud-sky));
+      }
+      .poll-tile.pop {
+        animation: tilePop 0.38s var(--ease);
+      }
+      @keyframes tilePop {
+        0% {
+          transform: scale(1);
+        }
+        45% {
+          transform: scale(1.03);
+        }
+        100% {
+          transform: scale(1);
+        }
+      }
+      .poll-tile:disabled {
+        cursor: default;
+      }
+      .poll-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 13px;
+        gap: 10px;
+      }
+      .poll-label {
+        font-size: 1.05rem;
+        font-weight: 800;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        color: var(--text-strong);
+      }
+      .poll-pct {
+        font-family: var(--mono);
+        font-size: 1.18rem;
+        font-weight: 800;
+        color: var(--c, var(--cloud-sky));
+      }
+      .bar-bg {
+        height: 11px;
+        border-radius: 999px;
+        background: var(--panel-inset);
+        border: 1px solid var(--border-subtle);
+        overflow: hidden;
+        margin-bottom: 10px;
+      }
+      .bar-fg {
+        height: 100%;
+        width: 100%;
+        border-radius: 999px;
+        background: var(--c, var(--cloud-sky));
+        transform-origin: left center;
+        transform: scaleX(0);
+        transition: transform 0.6s var(--ease);
+      }
+      .poll-meta {
+        font-size: 0.75rem;
+        color: var(--muted);
+        display: flex;
+        justify-content: space-between;
+        font-family: var(--mono);
+      }
+      .vote-status {
+        margin-top: 15px;
+        font-size: 0.83rem;
+        color: var(--muted);
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        gap: 8px;
+        align-items: center;
+      }
+
+      /* ========== 02: Q&A BOARD ========== */
+      .qa-layout {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr);
+        gap: 22px;
+        align-items: start;
+        transform: translateZ(14px);
+      }
+      .compose-box {
+        padding: 18px;
+        border-radius: 18px;
+        background: var(--panel-inset);
+        border: 1px solid var(--border-subtle);
+      }
+      .field-label {
+        display: block;
+        font-family: var(--mono);
+        font-size: 0.69rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+        color: var(--muted);
+        margin-bottom: 6px;
+      }
+      .input,
+      .textarea {
+        width: 100%;
+        padding: 10px 12px;
+        border-radius: 10px;
+        border: 1px solid var(--border-subtle);
+        background: var(--input-bg);
+        color: var(--text);
+        font-family: var(--font);
+        font-size: 0.9rem;
+        outline: none;
+        margin-bottom: 11px;
+        transition:
+          border-color 0.2s ease,
+          box-shadow 0.2s ease;
+      }
+      .textarea {
+        resize: vertical;
+        min-height: 82px;
+        line-height: 1.45;
+      }
+      .input:focus,
+      .textarea:focus {
+        border-color: var(--cloud-sky);
+        box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.2);
+      }
+      .chip-group {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+        margin-bottom: 11px;
+      }
+      .cat-chip,
+      .prompt-chip {
+        border: 1px solid var(--border-subtle);
+        background: var(--surface-2);
+        color: var(--muted);
+        font-family: var(--font);
+        font-size: 0.74rem;
+        font-weight: 700;
+        padding: 5px 10px;
+        border-radius: 999px;
+        cursor: pointer;
+        transition: all 0.16s ease;
+      }
+      .cat-chip:hover,
+      .prompt-chip:hover {
+        color: var(--text-strong);
+        border-color: var(--border-hi);
+      }
+      .cat-chip.active {
+        color: #ffffff;
+        background: linear-gradient(125deg, #2563eb, #e11d48 135%);
+        border-color: transparent;
+      }
+      .safe-note {
+        font-size: 0.75rem;
+        color: var(--muted);
+        line-height: 1.42;
+        margin-bottom: 11px;
+      }
+
+      .feed-col {
+        display: flex;
+        flex-direction: column;
+        gap: 11px;
+      }
+      .host-queue {
+        display: none;
+        padding: 13px;
+        border-radius: 15px;
+        background: var(--host-queue-bg);
+        border: 1px solid var(--host-queue-border);
+        color: var(--host-queue-text);
+      }
+      .host-queue.open {
+        display: block;
+      }
+      .feed-list {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        max-height: 430px;
+        overflow-y: auto;
+        padding-right: 4px;
+      }
+      .post {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 14px 15px;
+        border-radius: 15px;
+        background: var(--surface-2);
+        border: 1px solid var(--border-subtle);
+        box-shadow: 0 4px 14px -10px rgba(0, 0, 0, 0.25);
+      }
+      .post.featured {
+        border-color: rgba(244, 63, 94, 0.58);
+        background: var(--featured-bg);
+        box-shadow: 0 0 22px -12px rgba(244, 63, 94, 0.45);
+      }
+      .post-meta {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 6px;
+        margin-bottom: 6px;
+        font-size: 0.72rem;
+        color: var(--muted);
+      }
+      .post-author {
+        font-weight: 800;
+        color: var(--author-col);
+      }
+      .id-tag {
+        font-family: var(--mono);
+        font-size: 0.64rem;
+        font-weight: 700;
+        padding: 1px 6px;
+        border-radius: 5px;
+        background: var(--id-bg);
+        color: var(--id-col);
+      }
+      .cat-tag {
+        font-family: var(--mono);
+        font-size: 0.64rem;
+        font-weight: 700;
+        padding: 2px 7px;
+        border-radius: 6px;
+        background: var(--tag-bg);
+        color: var(--tag-col);
+      }
+      .pick-pill {
+        font-family: var(--mono);
+        font-size: 0.64rem;
+        font-weight: 800;
+        padding: 2px 7px;
+        border-radius: 6px;
+        background: var(--aura-red);
+        color: #fff;
+      }
+      .post-msg {
+        font-size: 0.93rem;
+        line-height: 1.48;
+        word-break: break-word;
+        color: var(--text);
+      }
+      .post-actions {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-end;
+        gap: 6px;
+      }
+
+      /* ========== 03: QUIZ ========== */
+      .quiz-layout {
+        display: grid;
+        grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+        gap: 22px;
+        align-items: start;
+        transform: translateZ(14px);
+      }
+      .quiz-panel {
+        padding: 20px;
+        border-radius: 18px;
+        background: var(--panel-inset);
+        border: 1px solid var(--border-subtle);
+      }
+      .timer-bar {
+        height: 8px;
+        border-radius: 999px;
+        background: var(--surface-3);
+        overflow: hidden;
+        margin-bottom: 13px;
+      }
+      .timer-fill {
+        height: 100%;
+        width: 100%;
+        background: linear-gradient(90deg, #38bdf8, #2563eb 55%, #f43f5e);
+        transform-origin: left center;
+        transform: scaleX(1);
+        transition: transform 0.35s linear;
+      }
+      .quiz-q {
+        font-size: 1.03rem;
+        font-weight: 700;
+        line-height: 1.45;
+        margin-bottom: 14px;
+        color: var(--text-strong);
+      }
+      .quiz-opts {
+        display: grid;
+        gap: 9px;
+      }
+      .q-opt {
+        text-align: left;
+        padding: 11px 14px;
+        border-radius: 12px;
+        border: 1px solid var(--border-subtle);
+        background: var(--surface-2);
+        color: var(--text);
+        font-family: var(--font);
+        font-size: 0.89rem;
+        font-weight: 600;
+        cursor: pointer;
+        box-shadow: 0 3px 0 var(--bevel-btn);
+        transition:
+          transform 0.14s var(--ease),
+          border-color 0.16s ease,
+          background 0.16s ease;
+      }
+      .q-opt:hover {
+        border-color: var(--cloud-sky);
+        background: var(--surface-3);
+        transform: translateX(3px);
+      }
+      .q-opt.selected {
+        border-color: var(--cloud-sky);
+        background: var(--selected-bg);
+        color: var(--selected-col);
+      }
+      .score-big {
+        font-family: var(--mono);
+        font-size: 2.5rem;
+        font-weight: 800;
+        background: var(--score-grad);
+        -webkit-background-clip: text;
+        background-clip: text;
+        -webkit-text-fill-color: transparent;
+        margin: 6px 0;
+      }
+      .lb-panel {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+      }
+      .lb-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        padding: 11px 14px;
+        border-radius: 13px;
+        background: var(--surface-2);
+        border: 1px solid var(--border-subtle);
+      }
+      .lb-row.r1 {
+        border-color: rgba(244, 63, 94, 0.52);
+        background: var(--r1-bg);
+      }
+      .lb-left {
+        display: flex;
+        align-items: center;
+        gap: 9px;
+        font-weight: 700;
+        font-size: 0.88rem;
+        min-width: 0;
+        color: var(--text-strong);
+      }
+      .lb-rank {
+        font-family: var(--mono);
+        width: 24px;
+        color: var(--muted);
+        flex-shrink: 0;
+      }
+      .lb-right {
+        display: flex;
+        align-items: center;
+        gap: 7px;
+        flex-shrink: 0;
+      }
+      .lb-pts {
+        font-family: var(--mono);
+        font-weight: 800;
+        color: var(--cloud-sky);
+        font-size: 0.85rem;
+      }
+
+      .empty {
+        text-align: center;
+        color: var(--muted);
+        font-size: 0.84rem;
+        padding: 22px 12px;
+        border: 1.5px dashed var(--border-subtle);
+        border-radius: 14px;
+      }
+
+      /* ========== AUDIT LIST (HOST) ========== */
+      .audit-box {
+        display: none;
+        margin-top: 14px;
+        padding: 13px;
+        border-radius: 14px;
+        background: var(--panel-inset);
+        border: 1px solid var(--border-subtle);
+        max-height: 220px;
+        overflow-y: auto;
+      }
+      .audit-box.open {
+        display: block;
+      }
+      .audit-row {
+        display: flex;
+        justify-content: space-between;
+        gap: 8px;
+        font-size: 0.78rem;
+        padding: 6px 0;
+        border-bottom: 1px solid var(--border-subtle);
+      }
+      .audit-row:last-child {
+        border-bottom: none;
+      }
+
+      /* ========== MODALS ========== */
+      .modal-bg {
+        display: none;
+        position: fixed;
+        inset: 0;
+        z-index: 400;
+        background: var(--modal-backdrop);
+        padding: 16px;
+        align-items: center;
+        justify-content: center;
+      }
+      .modal-bg.open {
+        display: flex;
+      }
+      .modal {
+        width: 100%;
+        max-width: 430px;
+        padding: 24px;
+        border-radius: 22px;
+        border: 1.5px solid transparent;
+        background:
+          var(--modal-bg) padding-box,
+          var(--border-rim) border-box;
+        box-shadow: 0 30px 65px -20px rgba(0, 0, 0, 0.55);
+        text-align: center;
+        color: var(--text);
+      }
+      .qr-share-card {
+        background: #ffffff;
+        color: #0b1429;
+        border-radius: 16px;
+        padding: 16px;
+        margin: 12px auto;
+        display: inline-block;
+        max-width: 100%;
+        border: 1px solid #cbd5e1;
+      }
+      .qr-share-card img {
+        display: block;
+        width: 220px;
+        height: 220px;
+        margin: 6px auto;
+      }
+      .qr-share-url {
+        font-family: var(--mono);
+        font-size: 0.72rem;
+        color: #334155;
+        word-break: break-all;
+      }
+
+      .toast {
+        position: fixed;
+        bottom: 20px;
+        left: 50%;
+        transform: translateX(-50%) translateY(20px);
+        z-index: 600;
+        padding: 10px 18px;
+        border-radius: 999px;
+        background: var(--toast-bg);
+        color: var(--toast-col);
+        border: 1px solid rgba(255, 255, 255, 0.25);
+        font-size: 0.83rem;
+        font-weight: 700;
+        opacity: 0;
+        pointer-events: none;
+        transition:
+          transform 0.22s var(--ease),
+          opacity 0.22s var(--ease);
+        box-shadow: 0 14px 30px rgba(0, 0, 0, 0.45);
+        max-width: 92vw;
+        text-align: center;
+      }
+      .toast.show {
+        opacity: 1;
+        transform: translateX(-50%) translateY(0);
+      }
+
+      .footer {
+        margin-top: 26px;
+        text-align: center;
+        font-size: 0.73rem;
+        color: var(--muted);
+        font-weight: 500;
+      }
+
+      @media (max-width: 780px) {
+        .poll-grid,
+        .qa-layout,
+        .quiz-layout {
+          grid-template-columns: 1fr;
+        }
+        .stage-card {
+          padding: 18px;
+        }
+        .tab-btn {
+          font-size: 0.79rem;
+          padding: 11px 6px;
+        }
+        .tab-num {
+          display: none;
+        }
+        .health-strip {
+          width: 100%;
+          justify-content: space-between;
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        *,
+        *::before,
+        *::after {
+          transition: none !important;
+          animation: none !important;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <!-- GPU-friendly ambient sky + perspective grid -->
+    <div class="sky-scene" aria-hidden="true">
+      <svg class="cloud-drift cloud-1" viewBox="0 0 180 70" fill="currentColor">
+        <path
+          d="M36 62h112a22 22 0 0 0 2-44 34 34 0 0 0-64-9 26 26 0 0 0-31 15A20 20 0 0 0 36 62z"
+        />
+      </svg>
+      <svg class="cloud-drift cloud-2" viewBox="0 0 180 70" fill="currentColor">
+        <path
+          d="M36 62h112a22 22 0 0 0 2-44 34 34 0 0 0-64-9 26 26 0 0 0-31 15A20 20 0 0 0 36 62z"
+        />
+      </svg>
+      <div class="horizon-line"></div>
+      <div class="grid-floor"></div>
+    </div>
+
+    <div class="app">
+      <!-- HEADER -->
+      <header class="header">
+        <div class="brand">
+          <div class="logo-3d" aria-hidden="true">
+            <svg
+              width="24"
+              height="24"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2.1"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z" />
+              <path d="M8 14h2l1.2-2.5 1.8 4.5 1.2-2H16" />
+            </svg>
+          </div>
+          <div>
+            <div class="brand-name">
+              PulseCampus Live
+              <span class="live-badge"><span class="live-dot"></span>LIVE</span>
+            </div>
+            <div class="brand-sub">
+              Microservices • Docker Volumes • CI/CD • AWS EC2
+            </div>
+          </div>
+        </div>
+
+        <div class="header-actions">
+          <div class="health-strip" aria-label="Microservices Health">
+            <span class="h-item" id="chip-vote"
+              ><span class="h-dot"></span>Poll
+              <span id="lat-vote">--</span></span
+            >
+            <span class="h-item" id="chip-wall"
+              ><span class="h-dot"></span>Q&amp;A
+              <span id="lat-wall">--</span></span
+            >
+            <span class="h-item" id="chip-quiz"
+              ><span class="h-dot"></span>Quiz
+              <span id="lat-quiz">--</span></span
+            >
+          </div>
+
+          <button
+            type="button"
+            class="theme-toggle"
+            id="themeToggle"
+            onclick="toggleTheme()"
+            aria-label="Toggle Day or Night Mode"
+            title="Switch Day / Night Theme"
+          >
+            <span class="theme-thumb" aria-hidden="true"></span>
+            <span class="theme-icon icon-sun" aria-hidden="true">
+              <svg
+                width="15"
+                height="15"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2.3"
+                stroke-linecap="round"
+              >
+                <circle cx="12" cy="12" r="4" />
+                <path
+                  d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"
+                />
+              </svg>
+            </span>
+            <span class="theme-icon icon-moon" aria-hidden="true">
+              <svg
+                width="14"
+                height="14"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2.3"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79Z" />
+              </svg>
+            </span>
+          </button>
+
+          <button class="btn btn-host" id="hostBtn" onclick="openHostModal()">
+            🛡️ Host
+          </button>
+          <button class="btn btn-primary" onclick="openQrModal()">
+            ▦ QR &amp; Share
+          </button>
+        </div>
+      </header>
+
+      <!-- DIGITAL ENTRY PASS BAR -->
+      <section class="pass-bar" aria-label="Your Entry Pass">
+        <div class="pass-identity">
+          <span class="pass-hint">Your Pass:</span>
+          <span class="pass-code" id="myPassCode">PC-.....</span>
+          <span class="pass-name-pill" id="myPassName">Name not set</span>
+        </div>
+        <div style="display: flex; gap: 8px; align-items: center">
+          <button class="btn btn-sm" onclick="openPassModal()">
+            ✏️ Set / Edit Name
+          </button>
+        </div>
+      </section>
+
+      <!-- HOST CONTROL BAR -->
+      <section class="host-bar" id="hostBar">
+        <div class="host-bar-title">⚡ Host Controls</div>
+        <div class="host-bar-group">
+          <button
+            class="btn btn-sm"
+            id="toggleVoteBtn"
+            onclick="hostToggle('vote')"
+          >
+            Poll: --
+          </button>
+          <button
+            class="btn btn-sm"
+            id="toggleWallBtn"
+            onclick="hostToggle('wall')"
+          >
+            Q&amp;A: --
+          </button>
+          <button
+            class="btn btn-sm"
+            id="toggleQuizBtn"
+            onclick="hostToggle('quiz')"
+          >
+            Quiz: --
+          </button>
+          <button class="btn btn-sm btn-danger" onclick="hostResetAll()">
+            ↺ Reset Demo Data
+          </button>
+        </div>
+      </section>
+
+      <!-- NAV TABS -->
+      <nav class="nav-tabs" role="tablist">
+        <button
+          class="tab-btn active"
+          data-tab="vote"
+          onclick="switchTab('vote')"
+        >
+          <span class="tab-num">01</span> Live Poll
+        </button>
+        <button class="tab-btn" data-tab="wall" onclick="switchTab('wall')">
+          <span class="tab-num">02</span> Q&amp;A Board
+          <span class="pending-dot" id="pendingBadge">0</span>
+        </button>
+        <button class="tab-btn" data-tab="quiz" onclick="switchTab('quiz')">
+          <span class="tab-num">03</span> Speed Quiz
+        </button>
+      </nav>
+
+      <!-- MAIN STAGE -->
+      <main class="stage-perspective">
+        <!-- 01: LIVE POLL -->
+        <section class="stage-card active" id="panel-vote">
+          <div class="stage-glare"></div>
+          <div class="offline-overlay">
+            <div class="spinner"></div>
+            <h3 style="color: var(--aura-red)">vote-service Offline</h3>
+            <p style="font-size: 0.86rem; max-width: 320px">
+              Only the Poll container is stopped or restarting.
+              <b>Q&amp;A Board</b> and <b>Speed Quiz</b> stay live (Fault
+              Isolation).
+            </p>
+          </div>
+
+          <div class="stage-head">
+            <div>
+              <div class="kicker">Service :5001 • 1 Vote / Device</div>
+              <h1 class="stage-title" id="pollQuestion">
+                After Graduation, What's Your #1 Priority?
+              </h1>
+              <p class="stage-sub">
+                Pick one option. Your vote locks to your unique Pass ID and
+                syncs live.
+              </p>
+            </div>
+            <div style="display: flex; gap: 6px; flex-wrap: wrap">
+              <span
+                class="pill-stat pill-closed"
+                id="pollStateBadge"
+                style="display: none"
+                >CLOSED</span
+              >
+              <span class="pill-stat" id="voteTotal">0 votes</span>
+            </div>
+          </div>
+
+          <div class="poll-grid" id="pollGrid"></div>
+          <div class="vote-status">
+            <span id="myVoteNote">Tap an option to lock your vote.</span>
+            <button
+              class="btn btn-sm"
+              id="votersBtn"
+              style="display: none"
+              onclick="loadVoters()"
+            >
+              👥 View Voter Passes
+            </button>
+          </div>
+          <div class="audit-box" id="votersBox"></div>
+        </section>
+
+        <!-- 02: Q&A BOARD -->
+        <section class="stage-card" id="panel-wall">
+          <div class="stage-glare"></div>
+          <div class="offline-overlay">
+            <div class="spinner"></div>
+            <h3 style="color: var(--aura-red)">wall-service Offline</h3>
+            <p style="font-size: 0.86rem; max-width: 320px">
+              Only the Q&amp;A Board container is recovering. Poll and Speed
+              Quiz continue normally.
+            </p>
+          </div>
+
+          <div class="stage-head">
+            <div>
+              <div class="kicker">Service :5002 • Moderated Safe Mode</div>
+              <h1 class="stage-title">Class Q&amp;A &amp; Idea Board</h1>
+              <p class="stage-sub">
+                Posts carry your Pass ID &amp; name. Host approves posts and
+                controls ★ Host Picks.
+              </p>
+            </div>
+            <div style="display: flex; gap: 6px; flex-wrap: wrap">
+              <span
+                class="pill-stat pill-closed"
+                id="wallStateBadge"
+                style="display: none"
+                >PAUSED</span
+              >
+              <span class="pill-stat" id="wallTotal">0 live</span>
+            </div>
+          </div>
+
+          <div class="qa-layout">
+            <form class="compose-box" onsubmit="submitPost(event)">
+              <label class="field-label">Posting As</label>
+              <div
+                style="
+                  font-size: 0.84rem;
+                  margin-bottom: 11px;
+                  padding: 8px 11px;
+                  border-radius: 9px;
+                  background: var(--input-bg);
+                  border: 1px solid var(--border-subtle);
+                "
+              >
+                <span id="postIdentityLabel">Set your name above first</span>
+              </div>
+
+              <label class="field-label">Category</label>
+              <div class="chip-group" id="catGroup">
+                <button
+                  type="button"
+                  class="cat-chip active"
+                  data-cat="Question"
+                >
+                  Question
+                </button>
+                <button type="button" class="cat-chip" data-cat="Idea">
+                  Idea
+                </button>
+                <button type="button" class="cat-chip" data-cat="Feedback">
+                  Feedback
+                </button>
+                <button type="button" class="cat-chip" data-cat="Shoutout">
+                  Shoutout
+                </button>
+              </div>
+
+              <label class="field-label" for="msgInput"
+                >Message
+                <span id="charCount" style="float: right">0/180</span></label
+              >
+              <textarea
+                class="textarea"
+                id="msgInput"
+                maxlength="180"
+                placeholder="Ask about Docker, CI/CD, AWS, or share an idea..."
+                required
+              ></textarea>
+
+              <div class="chip-group">
+                <button
+                  type="button"
+                  class="prompt-chip"
+                  onclick="
+                    usePrompt('How does Docker keep votes safe on restart?')
+                  "
+                >
+                  Docker Volume?
+                </button>
+                <button
+                  type="button"
+                  class="prompt-chip"
+                  onclick="usePrompt('Explain CI/CD pipeline in one line!')"
+                >
+                  CI/CD?
+                </button>
+                <button
+                  type="button"
+                  class="prompt-chip"
+                  onclick="
+                    usePrompt('What is the AWS EC2 monthly cost for this app?')
+                  "
+                >
+                  AWS Cost?
+                </button>
+                <button
+                  type="button"
+                  class="prompt-chip"
+                  onclick="usePrompt('Clean live demo — great teamwork!')"
+                >
+                  Great Demo!
+                </button>
+              </div>
+
+              <p class="safe-note" id="safeNote">
+                🛡️ New posts go to the Host Approval queue first. Max 5 posts
+                per device.
+              </p>
+              <button
+                type="submit"
+                class="btn btn-primary"
+                style="width: 100%; justify-content: center"
+              >
+                Send for Review →
+              </button>
+            </form>
+
+            <div class="feed-col">
+              <div class="host-queue" id="hostQueue">
+                <div
+                  style="
+                    display: flex;
+                    justify-content: space-between;
+                    align-items: center;
+                    margin-bottom: 9px;
+                  "
+                >
+                  <strong style="font-size: 0.82rem"
+                    >⏳ Pending Host Approval</strong
+                  >
+                  <span
+                    style="font-family: var(--mono); font-size: 0.7rem"
+                    id="pendingCountText"
+                    >0 waiting</span
+                  >
+                </div>
+                <div
+                  id="pendingList"
+                  style="display: flex; flex-direction: column; gap: 8px"
+                ></div>
+              </div>
+
+              <div class="feed-list" id="wallFeed">
+                <div class="empty">
+                  No approved posts yet. Ask the first question!
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 03: SPEED QUIZ -->
+        <section class="stage-card" id="panel-quiz">
+          <div class="stage-glare"></div>
+          <div class="offline-overlay">
+            <div class="spinner"></div>
+            <h3 style="color: var(--aura-red)">quiz-service Offline</h3>
+            <p style="font-size: 0.86rem; max-width: 320px">
+              Only the Quiz container is paused. Poll and Q&amp;A Board remain
+              online.
+            </p>
+          </div>
+
+          <div class="stage-head">
+            <div>
+              <div class="kicker">
+                Service :5003 • Server-Graded • 1 Attempt / Device
+              </div>
+              <h1 class="stage-title">60-Second DevOps Speed Quiz</h1>
+              <p class="stage-sub">
+                4 quick cloud questions graded on the server. Faster accurate
+                answers earn bonus points (max 460 pts).
+              </p>
+            </div>
+            <div style="display: flex; gap: 6px; flex-wrap: wrap">
+              <span
+                class="pill-stat pill-closed"
+                id="quizStateBadge"
+                style="display: none"
+                >CLOSED</span
+              >
+              <span class="pill-stat">Max 460 pts</span>
+            </div>
+          </div>
+
+          <div class="quiz-layout">
+            <div class="quiz-panel">
+              <div id="quizStart">
+                <p
+                  style="
+                    font-size: 0.88rem;
+                    color: var(--muted);
+                    margin-bottom: 14px;
+                    line-height: 1.5;
+                  "
+                >
+                  One attempt per device linked to Pass ID
+                  <strong
+                    id="quizPassPreview"
+                    style="color: var(--cloud-sky); font-family: var(--mono)"
+                    >PC-.....</strong
+                  >. Timer starts on the server when you click Begin.
+                </p>
+                <button
+                  class="btn btn-primary"
+                  id="startQuizBtn"
+                  style="width: 100%; justify-content: center"
+                  onclick="startQuiz()"
+                >
+                  ⚡ Begin 60s Challenge
+                </button>
+              </div>
+
+              <div id="quizActive" style="display: none">
+                <div class="timer-bar">
+                  <div class="timer-fill" id="timerFill"></div>
+                </div>
+                <div
+                  style="
+                    display: flex;
+                    justify-content: space-between;
+                    font-family: var(--mono);
+                    font-size: 0.74rem;
+                    color: var(--muted);
+                    margin-bottom: 10px;
+                  "
+                >
+                  <span id="qProg">Q 1 / 4</span>
+                  <span id="qTime">60s left</span>
+                </div>
+                <div class="quiz-q" id="qText"></div>
+                <div class="quiz-opts" id="qOpts"></div>
+                <div
+                  style="
+                    display: flex;
+                    justify-content: space-between;
+                    margin-top: 12px;
+                  "
+                >
+                  <button class="btn btn-sm" id="prevQBtn" onclick="moveQ(-1)">
+                    ← Prev
+                  </button>
+                  <button
+                    class="btn btn-primary btn-sm"
+                    id="nextQBtn"
+                    onclick="moveQ(1)"
+                  >
+                    Next →
+                  </button>
+                </div>
+              </div>
+
+              <div id="quizDone" style="display: none; text-align: center">
+                <div style="font-size: 0.78rem; color: var(--muted)">
+                  Attempt Locked •
+                  <span id="donePass" style="font-family: var(--mono)"></span>
+                </div>
+                <div class="score-big" id="finalScore">0</div>
+                <p
+                  style="
+                    font-size: 0.86rem;
+                    color: var(--text-strong);
+                    margin-bottom: 6px;
+                    font-weight: 600;
+                  "
+                  id="quizStatus"
+                ></p>
+                <p style="font-size: 0.75rem; color: var(--muted)">
+                  Each device gets one official attempt to keep the leaderboard
+                  fair.
+                </p>
+              </div>
+            </div>
+
+            <div>
+              <div class="field-label" style="margin-bottom: 9px">
+                🏆 Live Top 15 Leaderboard (SQLite)
+              </div>
+              <div class="lb-panel" id="lbList">
+                <div class="empty">No scores yet. Be the first!</div>
+              </div>
+            </div>
+          </div>
+        </section>
+      </main>
+
+      <footer class="footer">
+        PulseCampus Live • Muhammad Hasnain Mumtaz • M. Imran Falak Sher •
+        Muhazib Musheer • Abdul Sami • M. Zahid
+      </footer>
+    </div>
+
+    <!-- PASS NAME MODAL -->
+    <div
+      class="modal-bg"
+      id="passModal"
+      onclick="if (event.target === this && myName) closeModal('passModal');"
+    >
+      <div class="modal">
+        <div class="kicker">Digital Entry Pass</div>
+        <h2
+          style="
+            font-size: 1.3rem;
+            margin-bottom: 4px;
+            color: var(--text-strong);
+          "
+        >
+          Welcome to PulseCampus Live
+        </h2>
+        <p style="font-size: 0.82rem; color: var(--muted); margin-bottom: 12px">
+          Your unique Pass ID is
+          <strong
+            id="modalPassCode"
+            style="color: var(--cloud-sky); font-family: var(--mono)"
+            >PC-.....</strong
+          >. Add your display name to join!
+        </p>
+        <input
+          class="input"
+          id="passNameInput"
+          maxlength="25"
+          placeholder="e.g., Ayesha • 6M"
+          onkeydown="if (event.key === 'Enter') savePassName();"
+        />
+        <div style="display: flex; gap: 8px; justify-content: center">
+          <button class="btn btn-primary" onclick="savePassName()">
+            Save Pass &amp; Enter →
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- QR & GROUP SHARE MODAL -->
+    <div
+      class="modal-bg"
+      id="qrModal"
+      onclick="if (event.target === this) closeModal('qrModal');"
+    >
+      <div class="modal">
+        <div class="kicker">Share in Class Group</div>
+        <h2 style="font-size: 1.25rem; color: var(--text-strong)">
+          QR Code &amp; Direct Link
+        </h2>
+        <p style="font-size: 0.78rem; color: var(--muted); margin-top: 4px">
+          Send both the QR image and the link below in your WhatsApp group.
+        </p>
+        <div class="qr-share-card">
+          <div style="font-weight: 800; font-size: 0.9rem">
+            PulseCampus Live
+          </div>
+          <img id="qrImg" alt="Join QR Code" />
+          <div class="qr-share-url" id="qrDisplayUrl"></div>
+        </div>
+        <div style="display: flex; gap: 8px; margin-top: 6px">
+          <input
+            class="input"
+            id="qrUrl"
+            style="margin: 0; font-family: var(--mono); font-size: 0.76rem"
+          />
+          <button class="btn btn-primary btn-sm" onclick="refreshQr()">
+            Set
+          </button>
+        </div>
+        <div
+          style="
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            justify-content: center;
+            margin-top: 12px;
+          "
+        >
+          <button class="btn btn-sm" onclick="copyShareMsg()">
+            💬 Copy Group Msg
+          </button>
+          <button class="btn btn-sm" onclick="downloadQr()">
+            ⬇️ Save QR PNG
+          </button>
+          <button class="btn btn-sm" onclick="closeModal('qrModal')">
+            Close
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- HOST PIN MODAL -->
+    <div
+      class="modal-bg"
+      id="hostModal"
+      onclick="if (event.target === this) closeModal('hostModal');"
+    >
+      <div class="modal">
+        <div class="kicker">Moderator Controls</div>
+        <h2
+          style="
+            font-size: 1.25rem;
+            margin-bottom: 6px;
+            color: var(--text-strong);
+          "
+        >
+          Host Verification
+        </h2>
+        <p style="font-size: 0.81rem; color: var(--muted); margin-bottom: 14px">
+          Enter your server
+          <code style="color: var(--cloud-sky)">.env HOST_PIN</code> to moderate
+          posts, star Host Picks, toggle modules, or reset data.
+        </p>
+        <input
+          class="input"
+          type="password"
+          id="hostPinInput"
+          placeholder="Enter Host PIN"
+          onkeydown="if (event.key === 'Enter') unlockHost();"
+        />
+        <div style="display: flex; gap: 8px; justify-content: center">
+          <button class="btn btn-primary" onclick="unlockHost()">Unlock</button>
+          <button
+            class="btn btn-danger"
+            id="logoutHostBtn"
+            style="display: none"
+            onclick="lockHost()"
+          >
+            Lock
+          </button>
+          <button class="btn" onclick="closeModal('hostModal')">Cancel</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="toast" id="toast"></div>
+
+    <script>
+      const HOST = window.location.hostname || "localhost";
+      const VOTE_API = `http://${HOST}:5001`;
+      const WALL_API = `http://${HOST}:5002`;
+      const QUIZ_API = `http://${HOST}:5003`;
+
+      const POLL_OPTIONS = [
+        {
+          key: "Job in Tech",
+          emoji: "💼",
+          colorVar: "var(--opt-1)",
+          desc: "Software, Cloud & AI roles",
+        },
+        {
+          key: "MS Abroad",
+          emoji: "🌍",
+          colorVar: "var(--opt-2)",
+          desc: "Scholarships & research",
+        },
+        {
+          key: "Freelancing",
+          emoji: "⚡",
+          colorVar: "var(--opt-3)",
+          desc: "Independent client work",
+        },
+        {
+          key: "Own Startup",
+          emoji: "🚀",
+          colorVar: "var(--opt-4)",
+          desc: "Build your own product",
+        },
+      ];
+
+      /* ========== DAY / NIGHT THEME TOGGLE ========== */
+      function getTheme() {
+        return document.documentElement.getAttribute("data-theme") === "light"
+          ? "light"
+          : "dark";
+      }
+      function syncThemeButton() {
+        const btn = document.getElementById("themeToggle");
+        const light = getTheme() === "light";
+        btn.setAttribute("aria-pressed", String(light));
+        btn.title = light ? "Switch to Night Mode" : "Switch to Day Mode";
+      }
+      function toggleTheme() {
+        const next = getTheme() === "light" ? "dark" : "light";
+        document.documentElement.setAttribute("data-theme", next);
+        try {
+          localStorage.setItem("pc_theme", next);
+        } catch {}
+        syncThemeButton();
+        toast(
+          next === "light"
+            ? "☀️ Day Mode activated"
+            : "🌙 Night Mode activated",
+        );
+      }
+      syncThemeButton();
+
+      /* ========== SAFE UNIQUE DEVICE TOKEN & PASS ID (WORKS OVER HTTP MOBILE) ========== */
+      function randomChars(alphabet, len) {
+        const arr = new Uint8Array(len);
+        if (window.crypto && window.crypto.getRandomValues) {
+          window.crypto.getRandomValues(arr);
+        } else {
+          for (let i = 0; i < len; i++)
+            arr[i] = Math.floor(Math.random() * 256);
+        }
+        let out = "";
+        for (let i = 0; i < len; i++) out += alphabet[arr[i] % alphabet.length];
+        return out;
+      }
+
+      function getOrCreatePass() {
+        let token = localStorage.getItem("pc_device_token");
+        let passId = localStorage.getItem("pc_pass_id");
+        if (!token || token.length < 16) {
+          token = randomChars("0123456789abcdef", 32);
+          localStorage.setItem("pc_device_token", token);
+        }
+        if (!passId || !passId.startsWith("PC-")) {
+          passId = "PC-" + randomChars("ABCDEFGHJKLMNPQRSTUVWXYZ23456789", 5);
+          localStorage.setItem("pc_pass_id", passId);
+        }
+        return { token, passId };
+      }
+
+      const MY_PASS = getOrCreatePass();
+      let myName = localStorage.getItem("pc_user_name") || "";
+      let hostPin = sessionStorage.getItem("pc_host_pin") || "";
+      let selectedCat = "Question";
+      let modOpen = { vote: true, wall: true, quiz: true };
+      let lastSig = { votes: "", posts: "", admin: "", lb: "" };
+
+      function esc(s) {
+        return String(s ?? "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#039;");
+      }
+
+      let toastT = null;
+      function toast(msg) {
+        const el = document.getElementById("toast");
+        el.textContent = msg;
+        el.classList.add("show");
+        clearTimeout(toastT);
+        toastT = setTimeout(() => el.classList.remove("show"), 2700);
+      }
+
+      async function api(url, opts = {}, timeoutMs = 3000) {
+        const ctl = new AbortController();
+        const timer = setTimeout(() => ctl.abort(), timeoutMs);
+        const t0 = performance.now();
+        try {
+          const res = await fetch(url, { ...opts, signal: ctl.signal });
+          const ms = Math.round(performance.now() - t0);
+          let data = {};
+          try {
+            data = await res.json();
+          } catch {}
+          return { ok: res.ok, status: res.status, data, ms };
+        } finally {
+          clearTimeout(timer);
+        }
+      }
+
+      function setHealth(svc, up, ms) {
+        document.getElementById(`chip-${svc}`).classList.toggle("up", up);
+        document.getElementById(`chip-${svc}`).classList.toggle("down", !up);
+        document
+          .getElementById(`panel-${svc}`)
+          .classList.toggle("is-offline", !up);
+        document.getElementById(`lat-${svc}`).textContent = up
+          ? `${ms}ms`
+          : "DOWN";
+      }
+
+      /* ========== PASS IDENTITY UI ========== */
+      function renderPassUI() {
+        document.getElementById("myPassCode").textContent = MY_PASS.passId;
+        document.getElementById("modalPassCode").textContent = MY_PASS.passId;
+        document.getElementById("quizPassPreview").textContent = MY_PASS.passId;
+        document.getElementById("myPassName").textContent =
+          myName || "Name not set";
+        document.getElementById("postIdentityLabel").innerHTML = myName
+          ? `<strong>${esc(myName)}</strong> <span class="id-tag">${esc(MY_PASS.passId)}</span>`
+          : `<span style="color:var(--aura-red);">Click "Set / Edit Name" at top first</span>`;
+      }
+      function openPassModal() {
+        document.getElementById("passNameInput").value = myName;
+        document.getElementById("passModal").classList.add("open");
+      }
+      function savePassName() {
+        const val = document
+          .getElementById("passNameInput")
+          .value.trim()
+          .slice(0, 25);
+        if (val.length < 2) return toast("Enter at least 2 characters.");
+        myName = val;
+        localStorage.setItem("pc_user_name", myName);
+        renderPassUI();
+        closeModal("passModal");
+        toast(`🪪 Pass ready: ${myName} (${MY_PASS.passId})`);
+      }
+      function requireName() {
+        if (!myName || myName.length < 2) {
+          openPassModal();
+          toast("Enter your name to activate your Pass ID first.");
+          return false;
+        }
+        return true;
+      }
+
+      /* ========== SUBTLE rAF 3D TILT (DESKTOP ONLY) ========== */
+      if (window.matchMedia("(hover: hover) and (pointer: fine)").matches) {
+        document.querySelectorAll(".stage-card").forEach((card) => {
+          let raf = null,
+            nx = 0,
+            ny = 0;
+          card.addEventListener("mousemove", (e) => {
+            const tag = document.activeElement?.tagName;
+            if (
+              (tag === "INPUT" || tag === "TEXTAREA") &&
+              card.contains(document.activeElement)
+            ) {
+              card.style.transform = "";
+              return;
+            }
+            const r = card.getBoundingClientRect();
+            nx = (e.clientX - r.left) / r.width;
+            ny = (e.clientY - r.top) / r.height;
+            if (raf) return;
+            raf = requestAnimationFrame(() => {
+              card.style.transform = `perspective(1400px) rotateX(${((0.5 - ny) * 4).toFixed(2)}deg) rotateY(${((nx - 0.5) * 4.5).toFixed(2)}deg)`;
+              card.style.setProperty("--gx", `${(nx * 100).toFixed(1)}%`);
+              card.style.setProperty("--gy", `${(ny * 100).toFixed(1)}%`);
+              raf = null;
+            });
+          });
+          card.addEventListener("mouseleave", () => {
+            card.style.transform = "";
+          });
+        });
+      }
+
+      /* ========== TABS & MODALS ========== */
+      function switchTab(tab) {
+        document
+          .querySelectorAll(".tab-btn")
+          .forEach((b) => b.classList.toggle("active", b.dataset.tab === tab));
+        document
+          .querySelectorAll(".stage-card")
+          .forEach((c) =>
+            c.classList.toggle("active", c.id === `panel-${tab}`),
+          );
+      }
+      function closeModal(id) {
+        document.getElementById(id).classList.remove("open");
+      }
+      function openQrModal() {
+        const inp = document.getElementById("qrUrl");
+        if (!inp.value) inp.value = window.location.origin;
+        refreshQr();
+        document.getElementById("qrModal").classList.add("open");
+      }
+      function refreshQr() {
+        const url =
+          document.getElementById("qrUrl").value.trim() ||
+          window.location.origin;
+        document.getElementById("qrDisplayUrl").textContent = url;
+        document.getElementById("qrImg").src =
+          `https://api.qrserver.com/v1/create-qr-code/?size=420x420&margin=12&color=07142e&bgcolor=ffffff&data=${encodeURIComponent(url)}`;
+      }
+      function copyShareMsg() {
+        const url =
+          document.getElementById("qrUrl").value.trim() ||
+          window.location.origin;
+        const msg = `🚀 Join PulseCampus Live (Cloud Computing Demo)\nScan the QR image above OR tap this link:\n${url}\n\nNo login needed — you'll get a unique Pass ID automatically!`;
+        navigator.clipboard
+          ?.writeText(msg)
+          .then(() => toast("💬 WhatsApp message + link copied!"));
+      }
+      async function downloadQr() {
+        const url = document.getElementById("qrImg").src;
+        try {
+          const res = await fetch(url);
+          const blob = await res.blob();
+          const a = document.createElement("a");
+          a.href = URL.createObjectURL(blob);
+          a.download = "PulseCampus-Live-QR.png";
+          a.click();
+          setTimeout(() => URL.revokeObjectURL(a.href), 1500);
+          toast("⬇️ QR PNG saved!");
+        } catch {
+          window.open(url, "_blank");
+          toast("Opened QR image — right-click or long-press to Save.");
+        }
+      }
+
+      /* ========== HOST MODE ========== */
+      function updateHostUI() {
+        const on = Boolean(hostPin);
+        const btn = document.getElementById("hostBtn");
+        btn.classList.toggle("unlocked", on);
+        btn.textContent = on ? "🛡️ Host ON" : "🛡️ Host";
+        document.getElementById("hostBar").classList.toggle("open", on);
+        document.getElementById("hostQueue").classList.toggle("open", on);
+        document.getElementById("votersBtn").style.display = on
+          ? "inline-flex"
+          : "none";
+        document.getElementById("logoutHostBtn").style.display = on
+          ? "inline-flex"
+          : "none";
+        if (!on) {
+          document.getElementById("pendingBadge").classList.remove("show");
+          document.getElementById("votersBox").classList.remove("open");
+        }
+        syncToggleLabels();
+        lastSig = { votes: "", posts: "", admin: "", lb: "" };
+      }
+      function syncToggleLabels() {
+        document.getElementById("toggleVoteBtn").textContent =
+          `Poll: ${modOpen.vote ? "OPEN" : "CLOSED"}`;
+        document.getElementById("toggleWallBtn").textContent =
+          `Q&A: ${modOpen.wall ? "OPEN" : "PAUSED"}`;
+        document.getElementById("toggleQuizBtn").textContent =
+          `Quiz: ${modOpen.quiz ? "OPEN" : "CLOSED"}`;
+      }
+      function openHostModal() {
+        document.getElementById("hostPinInput").value = "";
+        document.getElementById("hostModal").classList.add("open");
+      }
+      async function unlockHost() {
+        const pin = document.getElementById("hostPinInput").value.trim();
+        if (!pin) return toast("Enter your Host PIN.");
+        try {
+          const res = await api(`${WALL_API}/admin/posts`, {
+            headers: { "X-Host-Pin": pin },
+          });
+          if (res.status === 401) return toast("❌ Wrong Host PIN.");
+          if (!res.ok) return toast("⚠️ wall-service unavailable.");
+          hostPin = pin;
+          sessionStorage.setItem("pc_host_pin", hostPin);
+          updateHostUI();
+          closeModal("hostModal");
+          toast("✅ Host controls unlocked!");
+          refreshAll();
+        } catch {
+          toast("⚠️ Cannot reach wall-service.");
+        }
+      }
+      function lockHost() {
+        hostPin = "";
+        sessionStorage.removeItem("pc_host_pin");
+        updateHostUI();
+        closeModal("hostModal");
+        toast("Host locked.");
+        refreshAll();
+      }
+      async function hostToggle(svc) {
+        const base =
+          svc === "vote" ? VOTE_API : svc === "wall" ? WALL_API : QUIZ_API;
+        try {
+          const res = await api(`${base}/admin/toggle`, {
+            method: "POST",
+            headers: { "X-Host-Pin": hostPin },
+          });
+          if (res.ok) {
+            modOpen[svc] = res.data.is_open;
+            syncToggleLabels();
+            toast(
+              `${svc.toUpperCase()} is now ${res.data.is_open ? "OPEN" : "CLOSED"}`,
+            );
+            lastSig = { votes: "", posts: "", admin: "", lb: "" };
+            refreshAll();
+          }
+        } catch {
+          toast("⚠️ Toggle failed.");
+        }
+      }
+      async function hostResetAll() {
+        if (!confirm("Clear ALL votes, posts, quiz attempts & leaderboard?"))
+          return;
+        const headers = { "X-Host-Pin": hostPin };
+        await Promise.allSettled([
+          api(`${VOTE_API}/admin/reset`, { method: "POST", headers }),
+          api(`${WALL_API}/admin/reset`, { method: "POST", headers }),
+          api(`${QUIZ_API}/admin/reset`, { method: "POST", headers }),
+        ]);
+        toast("↺ All demo data cleared!");
+        lastSig = { votes: "", posts: "", admin: "", lb: "" };
+        checkQuizStatus();
+        refreshAll();
+      }
+
+      /* ========== 01: POLL ========== */
+      function buildPollGrid() {
+        document.getElementById("pollGrid").innerHTML = POLL_OPTIONS.map(
+          (m, i) => `
+        <button class="poll-tile" id="pollTile-${i}" style="--c:${m.colorVar}" onclick="castVote(${i})">
+          <div class="poll-row">
+            <span class="poll-label">${m.emoji} ${esc(m.key)}</span>
+            <span class="poll-pct" id="pct-${i}">0%</span>
+          </div>
+          <div class="bar-bg"><div class="bar-fg" id="bar-${i}"></div></div>
+          <div class="poll-meta"><span id="cnt-${i}">0 votes</span><span>${esc(m.desc)}</span></div>
+        </button>
+      `,
+        ).join("");
+      }
+      buildPollGrid();
+
+      async function loadVotes() {
+        try {
+          const res = await api(
+            `${VOTE_API}/votes?token=${encodeURIComponent(MY_PASS.token)}`,
+          );
+          if (!res.ok) throw new Error();
+          setHealth("vote", true, res.ms);
+          modOpen.vote = res.data.is_open !== false;
+          syncToggleLabels();
+          document.getElementById("pollStateBadge").style.display = modOpen.vote
+            ? "none"
+            : "inline-block";
+
+          const sig = JSON.stringify(res.data);
+          if (sig === lastSig.votes) return;
+          lastSig.votes = sig;
+
+          document.getElementById("pollQuestion").textContent =
+            res.data.question;
+          const total = res.data.total || 0;
+          document.getElementById("voteTotal").textContent =
+            `${total} ${total === 1 ? "vote" : "votes"}`;
+          const myVote = res.data.my_vote;
+          POLL_OPTIONS.forEach((m, i) => {
+            const cnt = res.data.results?.[m.key] || 0;
+            const pct = total > 0 ? Math.round((cnt / total) * 100) : 0;
+            document.getElementById(`pct-${i}`).textContent = `${pct}%`;
+            document.getElementById(`cnt-${i}`).textContent =
+              `${cnt} ${cnt === 1 ? "vote" : "votes"}`;
+            document.getElementById(`bar-${i}`).style.transform =
+              `scaleX(${pct / 100})`;
+            const tile = document.getElementById(`pollTile-${i}`);
+            tile.classList.toggle("chosen", myVote === m.key);
+            tile.disabled = Boolean(myVote) || !modOpen.vote;
+          });
+          document.getElementById("myVoteNote").textContent = myVote
+            ? `✅ Locked: You voted "${myVote}" (${MY_PASS.passId})`
+            : modOpen.vote
+              ? "Tap an option to lock your vote."
+              : "Poll is closed by the Host.";
+        } catch {
+          setHealth("vote", false);
+        }
+      }
+
+      async function castVote(idx) {
+        if (!requireName()) return;
+        const opt = POLL_OPTIONS[idx].key;
+        const tile = document.getElementById(`pollTile-${idx}`);
+        if (tile) {
+          tile.classList.remove("pop");
+          void tile.offsetWidth;
+          tile.classList.add("pop");
+        }
+        try {
+          const res = await api(`${VOTE_API}/votes`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              option: opt,
+              device_token: MY_PASS.token,
+              pass_id: MY_PASS.passId,
+              voter_name: myName,
+            }),
+          });
+          if (res.ok) toast(`✅ Vote locked: ${opt}`);
+          else toast(`⚠️ ${res.data.error || "Could not vote."}`);
+          lastSig.votes = "";
+          loadVotes();
+        } catch {
+          toast("⚠️ vote-service is recovering...");
+        }
+      }
+
+      async function loadVoters() {
+        const box = document.getElementById("votersBox");
+        if (box.classList.contains("open")) {
+          box.classList.remove("open");
+          return;
+        }
+        try {
+          const res = await api(`${VOTE_API}/admin/voters`, {
+            headers: { "X-Host-Pin": hostPin },
+          });
+          if (!res.ok) return;
+          const rows = res.data.voters || [];
+          box.innerHTML = rows.length
+            ? rows
+                .map(
+                  (r) =>
+                    `<div class="audit-row"><span><strong>${esc(r.voter_name || "Legacy")}</strong> <span class="id-tag">${esc(r.pass_id || "--")}</span></span><span>${esc(r.option_name)}</span></div>`,
+                )
+                .join("")
+            : `<div style="font-size:0.78rem; color:var(--muted);">No votes recorded yet.</div>`;
+          box.classList.add("open");
+        } catch {}
+      }
+
+      /* ========== 02: MODERATED Q&A BOARD ========== */
+      document.querySelectorAll("#catGroup .cat-chip").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          selectedCat = btn.dataset.cat;
+          document
+            .querySelectorAll("#catGroup .cat-chip")
+            .forEach((b) => b.classList.toggle("active", b === btn));
+        });
+      });
+      document.getElementById("msgInput").addEventListener("input", (e) => {
+        document.getElementById("charCount").textContent =
+          `${e.target.value.length}/180`;
+      });
+      function usePrompt(txt) {
+        const el = document.getElementById("msgInput");
+        el.value = txt;
+        document.getElementById("charCount").textContent = `${txt.length}/180`;
+        el.focus();
+      }
+
+      async function loadPosts() {
+        try {
+          const res = await api(`${WALL_API}/posts`);
+          if (!res.ok) throw new Error();
+          setHealth("wall", true, res.ms);
+          modOpen.wall = res.data.is_open !== false;
+          syncToggleLabels();
+          document.getElementById("wallStateBadge").style.display = modOpen.wall
+            ? "none"
+            : "inline-block";
+
+          const sig = JSON.stringify({
+            p: res.data.posts,
+            h: Boolean(hostPin),
+          });
+          if (sig !== lastSig.posts) {
+            lastSig.posts = sig;
+            const posts = res.data.posts || [];
+            document.getElementById("wallTotal").textContent =
+              `${posts.length} live`;
+            const feed = document.getElementById("wallFeed");
+            if (!posts.length) {
+              feed.innerHTML = `<div class="empty">No approved posts yet. Ask the first question!</div>`;
+            } else {
+              feed.innerHTML = posts
+                .map(
+                  (p) => `
+              <article class="post ${p.featured ? "featured" : ""}">
+                <div style="flex:1; min-width:0;">
+                  <div class="post-meta">
+                    ${p.featured ? `<span class="pick-pill">★ HOST PICK</span>` : ""}
+                    <span class="post-author">${esc(p.author)}</span>
+                    ${p.pass_id ? `<span class="id-tag">${esc(p.pass_id)}</span>` : ""}
+                    <span class="cat-tag">${esc(p.category)}</span>
+                    <span>${esc(p.created_at || "")}</span>
+                  </div>
+                  <div class="post-msg">${esc(p.message)}</div>
+                </div>
+                ${
+                  hostPin
+                    ? `
+                  <div class="post-actions">
+                    <button class="btn btn-star btn-sm ${p.featured ? "on" : ""}" onclick="featurePost(${Number(p.id)})">${p.featured ? "★ Unpin" : "☆ Pick"}</button>
+                    <button class="btn btn-danger btn-sm" onclick="deletePost(${Number(p.id)})">✕</button>
+                  </div>`
+                    : ""
+                }
+              </article>
+            `,
+                )
+                .join("");
+            }
+          }
+          if (hostPin) loadAdminQueue();
+        } catch {
+          setHealth("wall", false);
+        }
+      }
+
+      async function loadAdminQueue() {
+        try {
+          const res = await api(`${WALL_API}/admin/posts`, {
+            headers: { "X-Host-Pin": hostPin },
+          });
+          if (res.status === 401) {
+            lockHost();
+            return;
+          }
+          if (!res.ok) return;
+          const pending = res.data.pending || [];
+          const badge = document.getElementById("pendingBadge");
+          badge.textContent = pending.length;
+          badge.classList.toggle("show", pending.length > 0);
+          document.getElementById("pendingCountText").textContent =
+            `${pending.length} waiting`;
+          const sig = JSON.stringify(pending);
+          if (sig === lastSig.admin) return;
+          lastSig.admin = sig;
+          const box = document.getElementById("pendingList");
+          box.innerHTML = pending.length
+            ? pending
+                .map(
+                  (p) => `
+            <div class="post" style="padding:10px 12px;">
+              <div style="flex:1; min-width:0;">
+                <div class="post-meta">
+                  <span class="post-author">${esc(p.author)}</span>
+                  ${p.pass_id ? `<span class="id-tag">${esc(p.pass_id)}</span>` : ""}
+                  <span class="cat-tag">${esc(p.category)}</span>
+                </div>
+                <div class="post-msg" style="font-size:0.85rem;">${esc(p.message)}</div>
+              </div>
+              <div style="display:flex; gap:5px;">
+                <button class="btn btn-approve btn-sm" onclick="approvePost(${Number(p.id)})">✓</button>
+                <button class="btn btn-danger btn-sm" onclick="deletePost(${Number(p.id)})">✕</button>
+              </div>
+            </div>`,
+                )
+                .join("")
+            : `<div style="font-size:0.78rem;">Queue is clear.</div>`;
+        } catch {}
+      }
+
+      async function submitPost(e) {
+        e.preventDefault();
+        if (!requireName()) return;
+        const message = document.getElementById("msgInput").value.trim();
+        try {
+          const res = await api(`${WALL_API}/posts`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              device_token: MY_PASS.token,
+              pass_id: MY_PASS.passId,
+              author: myName,
+              category: selectedCat,
+              message,
+            }),
+          });
+          if (!res.ok)
+            return toast(`⚠️ ${res.data.error || "Could not submit."}`);
+          document.getElementById("msgInput").value = "";
+          document.getElementById("charCount").textContent = "0/180";
+          toast(
+            res.data.status === "pending"
+              ? "🕒 Sent to Host Approval queue!"
+              : "✅ Posted live!",
+          );
+          lastSig.posts = "";
+          lastSig.admin = "";
+          loadPosts();
+        } catch {
+          toast("⚠️ wall-service is recovering...");
+        }
+      }
+      async function approvePost(id) {
+        const res = await api(`${WALL_API}/admin/posts/${id}/approve`, {
+          method: "POST",
+          headers: { "X-Host-Pin": hostPin },
+        });
+        if (res.ok) {
+          toast("✅ Approved!");
+          lastSig.posts = "";
+          lastSig.admin = "";
+          loadPosts();
+        }
+      }
+      async function featurePost(id) {
+        const res = await api(`${WALL_API}/admin/posts/${id}/feature`, {
+          method: "POST",
+          headers: { "X-Host-Pin": hostPin },
+        });
+        if (res.ok) {
+          toast(res.data.featured ? "★ Highlighted!" : "Unpinned.");
+          lastSig.posts = "";
+          loadPosts();
+        }
+      }
+      async function deletePost(id) {
+        const res = await api(`${WALL_API}/admin/posts/${id}`, {
+          method: "DELETE",
+          headers: { "X-Host-Pin": hostPin },
+        });
+        if (res.ok) {
+          toast("🗑️ Deleted.");
+          lastSig.posts = "";
+          lastSig.admin = "";
+          loadPosts();
+        }
+      }
+
+      /* ========== 03: SERVER-GRADED SPEED QUIZ (4 Qs, 1 ATTEMPT / DEVICE) ========== */
+      let quizQs = [],
+        quizAns = [],
+        qIdx = 0,
+        qRem = 60,
+        qTimer = null,
+        quizStarted = false;
+
+      function showQuizView(view) {
+        document.getElementById("quizStart").style.display =
+          view === "start" ? "block" : "none";
+        document.getElementById("quizActive").style.display =
+          view === "active" ? "block" : "none";
+        document.getElementById("quizDone").style.display =
+          view === "done" ? "block" : "none";
+      }
+
+      function renderQuizDone(r) {
+        clearInterval(qTimer);
+        quizStarted = false;
+        showQuizView("done");
+        document.getElementById("donePass").textContent =
+          `${r.player || myName} • ${r.pass_id || MY_PASS.passId}`;
+        document.getElementById("finalScore").textContent = `${r.score} pts`;
+        document.getElementById("quizStatus").textContent = r.expired
+          ? `Time ran out (${r.correct_count || 0}/${r.total_qs || 4} correct). Rank #${r.rank || "-"}`
+          : `${r.correct_count}/${r.total_qs || 4} correct in ${r.elapsed_sec}s • Rank #${r.rank || "-"}`;
+      }
+
+      async function checkQuizStatus() {
+        if (quizStarted) return;
+        try {
+          const res = await api(
+            `${QUIZ_API}/status?token=${encodeURIComponent(MY_PASS.token)}`,
+          );
+          if (!res.ok) return;
+          modOpen.quiz = res.data.is_open !== false;
+          syncToggleLabels();
+          document.getElementById("quizStateBadge").style.display = modOpen.quiz
+            ? "none"
+            : "inline-block";
+          document.getElementById("startQuizBtn").disabled = !modOpen.quiz;
+
+          if (res.data.state === "done" && res.data.result) {
+            renderQuizDone(res.data.result);
+          } else if (res.data.state === "active" && res.data.questions) {
+            beginQuizSession(res.data.questions, res.data.remaining_sec);
+          } else {
+            showQuizView("start");
+          }
+        } catch {}
+      }
+
+      async function startQuiz() {
+        if (!requireName()) return;
+        try {
+          const res = await api(`${QUIZ_API}/start`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              device_token: MY_PASS.token,
+              pass_id: MY_PASS.passId,
+              player: myName,
+            }),
+          });
+          if (res.status === 409 && res.data.result) {
+            toast("This device already completed the quiz.");
+            renderQuizDone(res.data.result);
+            return;
+          }
+          if (!res.ok)
+            return toast(`⚠️ ${res.data.error || "Cannot start quiz."}`);
+          beginQuizSession(res.data.questions, res.data.remaining_sec);
+        } catch {
+          toast("⚠️ quiz-service is recovering...");
+        }
+      }
+
+      function beginQuizSession(questions, remaining) {
+        quizQs = questions;
+        quizAns = new Array(questions.length).fill(-1);
+        qIdx = 0;
+        qRem = remaining;
+        quizStarted = true;
+        showQuizView("active");
+        renderQ();
+        clearInterval(qTimer);
+        qTimer = setInterval(() => {
+          qRem -= 1;
+          updateTimer();
+          if (qRem <= 0) submitQuiz();
+        }, 1000);
+      }
+
+      function updateTimer() {
+        document.getElementById("qTime").textContent =
+          `${Math.max(0, qRem)}s left`;
+        document.getElementById("timerFill").style.transform =
+          `scaleX(${Math.max(0, qRem / 60)})`;
+      }
+
+      function renderQ() {
+        const q = quizQs[qIdx];
+        document.getElementById("qProg").textContent =
+          `Q ${qIdx + 1} / ${quizQs.length}`;
+        document.getElementById("qText").textContent = q.q;
+        updateTimer();
+        document.getElementById("qOpts").innerHTML = q.opts
+          .map(
+            (o, i) =>
+              `<button class="q-opt ${quizAns[qIdx] === i ? "selected" : ""}" onclick="pickQ(${i})">${esc(o)}</button>`,
+          )
+          .join("");
+        document.getElementById("prevQBtn").disabled = qIdx === 0;
+        document.getElementById("nextQBtn").textContent =
+          qIdx === quizQs.length - 1 ? "Submit Quiz ✓" : "Next →";
+      }
+
+      function pickQ(choice) {
+        quizAns[qIdx] = choice;
+        document
+          .querySelectorAll("#qOpts .q-opt")
+          .forEach((b, i) => b.classList.toggle("selected", i === choice));
+      }
+
+      function moveQ(delta) {
+        if (delta === 1 && qIdx === quizQs.length - 1) {
+          if (
+            quizAns.includes(-1) &&
+            !confirm("Some questions are unanswered. Submit anyway?")
+          )
+            return;
+          submitQuiz();
+          return;
+        }
+        qIdx = Math.max(0, Math.min(quizQs.length - 1, qIdx + delta));
+        renderQ();
+      }
+
+      async function submitQuiz() {
+        clearInterval(qTimer);
+        try {
+          const res = await api(`${QUIZ_API}/submit`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              device_token: MY_PASS.token,
+              answers: quizAns,
+            }),
+          });
+          if (res.ok && res.data.result) {
+            toast(`🏆 Submitted! Score: ${res.data.result.score}`);
+            renderQuizDone(res.data.result);
+            lastSig.lb = "";
+            loadLeaderboard();
+          } else {
+            toast(`⚠️ ${res.data.error || "Could not submit."}`);
+            quizStarted = false;
+            checkQuizStatus();
+          }
+        } catch {
+          toast("⚠️ quiz-service offline — try submitting again when back.");
+        }
+      }
+
+      async function loadLeaderboard() {
+        try {
+          const res = await api(`${QUIZ_API}/leaderboard`);
+          if (!res.ok) throw new Error();
+          setHealth("quiz", true, res.ms);
+          modOpen.quiz = res.data.is_open !== false;
+          syncToggleLabels();
+          document.getElementById("quizStateBadge").style.display = modOpen.quiz
+            ? "none"
+            : "inline-block";
+
+          const sig = JSON.stringify({
+            r: res.data.leaderboard,
+            h: Boolean(hostPin),
+          });
+          if (sig === lastSig.lb) return;
+          lastSig.lb = sig;
+
+          const rows = res.data.leaderboard || [];
+          const box = document.getElementById("lbList");
+          if (!rows.length) {
+            box.innerHTML = `<div class="empty">No scores yet. Be the first!</div>`;
+            return;
+          }
+          const medals = ["🥇", "🥈", "🥉"];
+          box.innerHTML = rows
+            .map(
+              (r, i) => `
+          <div class="lb-row ${i === 0 ? "r1" : ""}">
+            <span class="lb-left">
+              <span class="lb-rank">${medals[i] || "#" + (i + 1)}</span>
+              <span>${esc(r.player)} ${r.pass_id ? `<span class="id-tag">${esc(r.pass_id)}</span>` : ""}</span>
+            </span>
+            <span class="lb-right">
+              <span class="lb-pts">${Number(r.score)} pts</span>
+              ${hostPin ? `<button class="btn btn-danger btn-sm" onclick="deleteScore(${Number(r.id)})">✕</button>` : ""}
+            </span>
+          </div>
+        `,
+            )
+            .join("");
+        } catch {
+          setHealth("quiz", false);
+        }
+      }
+
+      async function deleteScore(id) {
+        const res = await api(`${QUIZ_API}/admin/scores/${id}`, {
+          method: "DELETE",
+          headers: { "X-Host-Pin": hostPin },
+        });
+        if (res.ok) {
+          toast("🗑️ Score removed.");
+          lastSig.lb = "";
+          loadLeaderboard();
+        }
+      }
+
+      function refreshAll() {
+        loadVotes();
+        loadPosts();
+        loadLeaderboard();
+      }
+
+      renderPassUI();
+      updateHostUI();
+      if (!myName) openPassModal();
+      checkQuizStatus();
+      refreshAll();
+      setInterval(refreshAll, 3000);
+    </script>
+  </body>
+</html>
