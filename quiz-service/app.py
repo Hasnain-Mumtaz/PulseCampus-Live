@@ -385,7 +385,15 @@ def delete_score(score_id):
     with DB_LOCK:
         conn = get_db()
         try:
+            row = conn.execute(
+                "SELECT device_token FROM scores WHERE id = ?", (score_id,)
+            ).fetchone()
             conn.execute("DELETE FROM scores WHERE id = ?", (score_id,))
+            if row and row["device_token"]:
+                conn.execute(
+                    "DELETE FROM attempts WHERE device_token = ?",
+                    (row["device_token"],),
+                )
             conn.commit()
         finally:
             conn.close()
