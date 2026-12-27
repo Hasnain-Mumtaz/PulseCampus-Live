@@ -4,6 +4,7 @@ import hmac
 import os
 import re
 import sqlite3
+import threading
 import time
 
 app = Flask(__name__)
@@ -16,6 +17,7 @@ CORS(
 
 DB_PATH = "/data/votes.db"
 os.makedirs("/data", exist_ok=True)
+DB_LOCK = threading.Lock()
 
 HOST_PIN = os.environ.get("HOST_PIN", "")
 QUESTION = "After Graduation, What's Your #1 Priority?"
@@ -42,7 +44,7 @@ def is_host(req):
 def get_db():
     conn = sqlite3.connect(DB_PATH, timeout=10)
     conn.row_factory = sqlite3.Row
-    conn.execute("PRAGMA journal_mode=WAL;")
+    conn.execute("PRAGMA busy_timeout = 5000;")
     return conn
 
 
@@ -53,38 +55,41 @@ def is_poll_open(conn):
 
 def init_db():
     conn = get_db()
-    conn.execute(
-        """CREATE TABLE IF NOT EXISTS settings (
-            key TEXT PRIMARY KEY,
-            value TEXT NOT NULL
-        )"""
-    )
-    conn.execute("INSERT OR IGNORE INTO settings (key, value) VALUES ('is_open', '1')")
-    conn.execute(
-        """CREATE TABLE IF NOT EXISTS votes (
-            id INTEGER PRIMARY KEY AUTOINCREMENT,
-            device_token TEXT,
-            pass_id TEXT,
-            voter_name TEXT,
-            option_name TEXT NOT NULL,
-            created_at TEXT
-        )"""
-    )
-    # Safe migration for earlier volume schemas
-    cols = {r[1] for r in conn.execute("PRAGMA table_info(votes)").fetchall()}
-    if "device_token" not in cols:
-        conn.execute("ALTER TABLE votes ADD COLUMN device_token TEXT")
-    if "pass_id" not in cols:
-        conn.execute("ALTER TABLE votes ADD COLUMN pass_id TEXT")
-    if "voter_name" not in cols:
-        conn.execute("ALTER TABLE votes ADD COLUMN voter_name TEXT")
-    if "created_at" not in cols:
-        conn.execute("ALTER TABLE votes ADD COLUMN created_at TEXT")
-    conn.execute(
-        "CREATE UNIQUE INDEX IF NOT EXISTS idx_votes_token ON votes(device_token)"
-    )
-    conn.commit()
-    conn.close()
+    try:
+        conn.execute("PRAGMA journal_mode = WAL;")
+        conn.execute(
+            """CREATE TABLE IF NOT EXISTS settings (
+                key TEXT PRIMARY KEY,
+                value TEXT NOT NULL
+            )"""
+        )
+        conn.execute("INSERT OR IGNORE INTO settings (key, value) VALUES ('is_open', '1')")
+        conn.execute(
+            """CREATE TABLE IF NOT EXISTS votes (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                device_token TEXT,
+                pass_id TEXT,
+                voter_name TEXT,
+                option_name TEXT NOT NULL,
+                created_at TEXT
+            )"""
+        )
+        # Safe migration for earlier volume schemas
+        cols = {r[1] for r in conn.execute("PRAGMA table_info(votes)").fetchall()}
+        if "device_token" not in cols:
+            conn.execute("ALTER TABLE votes ADD COLUMN device_token TEXT")
+        if "pass_id" not in cols:
+            conn.execute("ALTER TABLE votes ADD COLUMN pass_id TEXT")
+        if "voter_name" not in cols:
+            conn.execute("ALTER TABLE votes ADD COLUMN voter_name TEXT")
+        if "created_at" not in cols:
+            conn.execute("ALTER TABLE votes ADD COLUMN created_at TEXT")
+        conn.execute(
+            "CREATE UNIQUE INDEX IF NOT EXISTS idx_votes_token ON votes(device_token)"
+        )
+        conn.commit()
+    finally:
+        conn.close()
 
 
 init_db()
@@ -93,8 +98,10 @@ init_db()
 @app.route("/health", methods=["GET"])
 def health():
     conn = get_db()
-    open_flag = is_poll_open(conn)
-    conn.close()
+    try:
+        open_flag = is_poll_open(conn)
+    finally:
+        conn.close()
     return jsonify({"status": "healthy", "service": "vote-service", "is_open": open_flag}), 200
 
 
@@ -102,20 +109,22 @@ def health():
 def get_votes():
     token = (request.args.get("token") or "").strip()[:80]
     conn = get_db()
-    rows = dict(
-        conn.execute(
-            "SELECT option_name, COUNT(*) FROM votes GROUP BY option_name"
-        ).fetchall()
-    )
-    my_vote = None
-    if len(token) >= 16:
-        existing = conn.execute(
-            "SELECT option_name FROM votes WHERE device_token = ?", (token,)
-        ).fetchone()
-        if existing:
-            my_vote = existing["option_name"]
-    open_flag = is_poll_open(conn)
-    conn.close()
+    try:
+        rows = dict(
+            conn.execute(
+                "SELECT option_name, COUNT(*) FROM votes GROUP BY option_name"
+            ).fetchall()
+        )
+        my_vote = None
+        if len(token) >= 16:
+            existing = conn.execute(
+                "SELECT option_name FROM votes WHERE device_token = ?", (token,)
+            ).fetchone()
+            if existing:
+                my_vote = existing["option_name"]
+        open_flag = is_poll_open(conn)
+    finally:
+        conn.close()
 
     results = {opt: rows.get(opt, 0) for opt in OPTIONS}
     return jsonify({
@@ -129,7 +138,7 @@ def get_votes():
 
 @app.route("/votes", methods=["POST"])
 def cast_vote():
-    data = request.get_json() or {}
+    data = request.get_json(silent=True) or {}
     opt = data.get("option")
     token = (data.get("device_token") or "").strip()[:80]
     pass_id = (data.get("pass_id") or "").strip()[:16]
@@ -142,29 +151,29 @@ def cast_vote():
     if has_blocked_term(voter_name):
         return jsonify({"error": "Name flagged by safety filter."}), 400
 
-    conn = get_db()
-    if not is_poll_open(conn):
-        conn.close()
-        return jsonify({"error": "Poll is currently closed by the Host."}), 403
+    with DB_LOCK:
+        conn = get_db()
+        try:
+            if not is_poll_open(conn):
+                return jsonify({"error": "Poll is currently closed by the Host."}), 403
 
-    try:
-        conn.execute(
-            """INSERT INTO votes (device_token, pass_id, voter_name, option_name, created_at)
-               VALUES (?, ?, ?, ?, ?)""",
-            (token, pass_id, voter_name, opt, time.strftime("%H:%M:%S")),
-        )
-        conn.commit()
-    except sqlite3.IntegrityError:
-        existing = conn.execute(
-            "SELECT option_name FROM votes WHERE device_token = ?", (token,)
-        ).fetchone()
-        conn.close()
-        return jsonify({
-            "error": "Already voted on this device.",
-            "my_vote": existing["option_name"] if existing else None,
-        }), 409
-
-    conn.close()
+            try:
+                conn.execute(
+                    """INSERT INTO votes (device_token, pass_id, voter_name, option_name, created_at)
+                       VALUES (?, ?, ?, ?, ?)""",
+                    (token, pass_id, voter_name, opt, time.strftime("%H:%M:%S")),
+                )
+                conn.commit()
+            except sqlite3.IntegrityError:
+                existing = conn.execute(
+                    "SELECT option_name FROM votes WHERE device_token = ?", (token,)
+                ).fetchone()
+                return jsonify({
+                    "error": "Already voted on this device.",
+                    "my_vote": existing["option_name"] if existing else None,
+                }), 409
+        finally:
+            conn.close()
     return jsonify({"message": f"Vote recorded for {opt}", "my_vote": opt}), 201
 
 
@@ -173,12 +182,14 @@ def admin_voters():
     if not is_host(request):
         return jsonify({"error": "Unauthorized"}), 401
     conn = get_db()
-    rows = conn.execute(
-        """SELECT id, pass_id, voter_name, option_name, created_at
-           FROM votes ORDER BY id DESC LIMIT 100"""
-    ).fetchall()
-    open_flag = is_poll_open(conn)
-    conn.close()
+    try:
+        rows = conn.execute(
+            """SELECT id, pass_id, voter_name, option_name, created_at
+               FROM votes ORDER BY id DESC LIMIT 100"""
+        ).fetchall()
+        open_flag = is_poll_open(conn)
+    finally:
+        conn.close()
     return jsonify({"voters": [dict(r) for r in rows], "is_open": open_flag}), 200
 
 
@@ -186,13 +197,16 @@ def admin_voters():
 def admin_toggle():
     if not is_host(request):
         return jsonify({"error": "Unauthorized"}), 401
-    conn = get_db()
-    new_val = "0" if is_poll_open(conn) else "1"
-    conn.execute(
-        "INSERT OR REPLACE INTO settings (key, value) VALUES ('is_open', ?)", (new_val,)
-    )
-    conn.commit()
-    conn.close()
+    with DB_LOCK:
+        conn = get_db()
+        try:
+            new_val = "0" if is_poll_open(conn) else "1"
+            conn.execute(
+                "INSERT OR REPLACE INTO settings (key, value) VALUES ('is_open', ?)", (new_val,)
+            )
+            conn.commit()
+        finally:
+            conn.close()
     return jsonify({"is_open": new_val == "1"}), 200
 
 
@@ -200,10 +214,13 @@ def admin_toggle():
 def admin_reset():
     if not is_host(request):
         return jsonify({"error": "Unauthorized"}), 401
-    conn = get_db()
-    conn.execute("DELETE FROM votes")
-    conn.commit()
-    conn.close()
+    with DB_LOCK:
+        conn = get_db()
+        try:
+            conn.execute("DELETE FROM votes")
+            conn.commit()
+        finally:
+            conn.close()
     return jsonify({"reset": True}), 200
 
 

@@ -21,7 +21,7 @@ jobs:
 
       - name: 3. Install dependencies & syntax check
         run: |
-          pip install flask flask-cors
+          pip install flask flask-cors gunicorn
           python -m py_compile vote-service/app.py
           python -m py_compile wall-service/app.py
           python -m py_compile quiz-service/app.py
@@ -32,17 +32,17 @@ jobs:
           HOST_PIN: ci-only-dummy-pin
         run: docker compose build
 
-      - name: 5. Start stack & run live health checks
+      - name: 5. Start stack & run live gateway health checks
         env:
           HOST_PIN: ci-only-dummy-pin
         run: |
           docker compose up -d
           sleep 10
-          curl -f http://localhost:5001/health
-          curl -f http://localhost:5002/health
-          curl -f http://localhost:5003/health
-          curl -f http://localhost:80
-          echo "All 4 containers are UP and healthy!"
+          curl -f http://localhost/api/vote/health
+          curl -f http://localhost/api/wall/health
+          curl -f http://localhost/api/quiz/health
+          curl -f http://localhost/
+          echo "Gateway and all 3 microservices are UP and healthy!"
 
       - name: 6. Cleanup runner containers
         if: always()
@@ -66,4 +66,8 @@ jobs:
             cd ~/PulseCampus-Live
             git pull origin main
             docker compose up --build -d
-            docker ps
+            sleep 5
+            docker compose ps
+            curl -fsS http://localhost/api/vote/health && echo ""
+            curl -fsS http://localhost/api/wall/health && echo ""
+            curl -fsS http://localhost/api/quiz/health && echo ""

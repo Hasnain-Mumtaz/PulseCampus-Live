@@ -4,6 +4,7 @@ import hmac
 import os
 import re
 import sqlite3
+import threading
 import time
 
 app = Flask(__name__)
@@ -16,6 +17,7 @@ CORS(
 
 DB_PATH = "/data/wall.db"
 os.makedirs("/data", exist_ok=True)
+DB_LOCK = threading.Lock()
 
 HOST_PIN = os.environ.get("HOST_PIN", "")
 REQUIRE_APPROVAL = os.environ.get("REQUIRE_APPROVAL", "true").lower() == "true"
@@ -43,7 +45,7 @@ def is_host(req):
 def get_db():
     conn = sqlite3.connect(DB_PATH, timeout=10)
     conn.row_factory = sqlite3.Row
-    conn.execute("PRAGMA journal_mode=WAL;")
+    conn.execute("PRAGMA busy_timeout = 5000;")
     return conn
 
 
@@ -54,41 +56,44 @@ def is_board_open(conn):
 
 def init_db():
     conn = get_db()
-    conn.execute(
-        """CREATE TABLE IF NOT EXISTS settings (
-            key TEXT PRIMARY KEY,
-            value TEXT NOT NULL
-        )"""
-    )
-    conn.execute("INSERT OR IGNORE INTO settings (key, value) VALUES ('is_open', '1')")
-    conn.execute(
-        """CREATE TABLE IF NOT EXISTS posts (
-            id INTEGER PRIMARY KEY AUTOINCREMENT,
-            device_token TEXT,
-            pass_id TEXT,
-            author TEXT NOT NULL DEFAULT 'Student',
-            category TEXT NOT NULL DEFAULT 'Question',
-            message TEXT NOT NULL,
-            featured INTEGER NOT NULL DEFAULT 0,
-            status TEXT NOT NULL DEFAULT 'pending',
-            created_at TEXT
-        )"""
-    )
-    cols = {r[1] for r in conn.execute("PRAGMA table_info(posts)").fetchall()}
-    if "device_token" not in cols:
-        conn.execute("ALTER TABLE posts ADD COLUMN device_token TEXT")
-    if "pass_id" not in cols:
-        conn.execute("ALTER TABLE posts ADD COLUMN pass_id TEXT")
-    if "author" not in cols:
-        conn.execute("ALTER TABLE posts ADD COLUMN author TEXT NOT NULL DEFAULT 'Student'")
-    if "category" not in cols:
-        conn.execute("ALTER TABLE posts ADD COLUMN category TEXT NOT NULL DEFAULT 'Question'")
-    if "featured" not in cols:
-        conn.execute("ALTER TABLE posts ADD COLUMN featured INTEGER NOT NULL DEFAULT 0")
-    if "status" not in cols:
-        conn.execute("ALTER TABLE posts ADD COLUMN status TEXT NOT NULL DEFAULT 'pending'")
-    conn.commit()
-    conn.close()
+    try:
+        conn.execute("PRAGMA journal_mode = WAL;")
+        conn.execute(
+            """CREATE TABLE IF NOT EXISTS settings (
+                key TEXT PRIMARY KEY,
+                value TEXT NOT NULL
+            )"""
+        )
+        conn.execute("INSERT OR IGNORE INTO settings (key, value) VALUES ('is_open', '1')")
+        conn.execute(
+            """CREATE TABLE IF NOT EXISTS posts (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                device_token TEXT,
+                pass_id TEXT,
+                author TEXT NOT NULL DEFAULT 'Student',
+                category TEXT NOT NULL DEFAULT 'Question',
+                message TEXT NOT NULL,
+                featured INTEGER NOT NULL DEFAULT 0,
+                status TEXT NOT NULL DEFAULT 'pending',
+                created_at TEXT
+            )"""
+        )
+        cols = {r[1] for r in conn.execute("PRAGMA table_info(posts)").fetchall()}
+        if "device_token" not in cols:
+            conn.execute("ALTER TABLE posts ADD COLUMN device_token TEXT")
+        if "pass_id" not in cols:
+            conn.execute("ALTER TABLE posts ADD COLUMN pass_id TEXT")
+        if "author" not in cols:
+            conn.execute("ALTER TABLE posts ADD COLUMN author TEXT NOT NULL DEFAULT 'Student'")
+        if "category" not in cols:
+            conn.execute("ALTER TABLE posts ADD COLUMN category TEXT NOT NULL DEFAULT 'Question'")
+        if "featured" not in cols:
+            conn.execute("ALTER TABLE posts ADD COLUMN featured INTEGER NOT NULL DEFAULT 0")
+        if "status" not in cols:
+            conn.execute("ALTER TABLE posts ADD COLUMN status TEXT NOT NULL DEFAULT 'pending'")
+        conn.commit()
+    finally:
+        conn.close()
 
 
 init_db()
@@ -97,8 +102,10 @@ init_db()
 @app.route("/health", methods=["GET"])
 def health():
     conn = get_db()
-    open_flag = is_board_open(conn)
-    conn.close()
+    try:
+        open_flag = is_board_open(conn)
+    finally:
+        conn.close()
     return jsonify({
         "status": "healthy",
         "service": "wall-service",
@@ -110,15 +117,17 @@ def health():
 @app.route("/posts", methods=["GET"])
 def get_posts():
     conn = get_db()
-    rows = conn.execute(
-        """SELECT id, pass_id, author, category, message, featured, created_at
-           FROM posts
-           WHERE status = 'approved'
-           ORDER BY featured DESC, id DESC
-           LIMIT 50"""
-    ).fetchall()
-    open_flag = is_board_open(conn)
-    conn.close()
+    try:
+        rows = conn.execute(
+            """SELECT id, pass_id, author, category, message, featured, created_at
+               FROM posts
+               WHERE status = 'approved'
+               ORDER BY featured DESC, id DESC
+               LIMIT 50"""
+        ).fetchall()
+        open_flag = is_board_open(conn)
+    finally:
+        conn.close()
     return jsonify({
         "posts": [dict(r) for r in rows],
         "moderation": REQUIRE_APPROVAL,
@@ -128,7 +137,7 @@ def get_posts():
 
 @app.route("/posts", methods=["POST"])
 def add_post():
-    data = request.get_json() or {}
+    data = request.get_json(silent=True) or {}
     token = (data.get("device_token") or "").strip()[:80]
     pass_id = (data.get("pass_id") or "").strip()[:16]
     author = (data.get("author") or "").strip()[:30]
@@ -146,28 +155,27 @@ def add_post():
     if has_blocked_term(author) or has_blocked_term(msg):
         return jsonify({"error": "Flagged by safety filter. Keep it respectful."}), 400
 
-    conn = get_db()
-    if not is_board_open(conn):
-        conn.close()
-        return jsonify({"error": "Q&A Board is currently paused by the Host."}), 403
-
-    count = conn.execute(
-        "SELECT COUNT(*) FROM posts WHERE device_token = ?", (token,)
-    ).fetchone()[0]
-    if count >= MAX_POSTS_PER_DEVICE:
-        conn.close()
-        return jsonify({
-            "error": f"Limit reached ({MAX_POSTS_PER_DEVICE} posts per device)."
-        }), 429
-
-    status = "pending" if REQUIRE_APPROVAL else "approved"
-    conn.execute(
-        """INSERT INTO posts (device_token, pass_id, author, category, message, featured, status, created_at)
-           VALUES (?, ?, ?, ?, ?, 0, ?, ?)""",
-        (token, pass_id, author, category, msg, status, time.strftime("%H:%M:%S")),
-    )
-    conn.commit()
-    conn.close()
+    with DB_LOCK:
+        conn = get_db()
+        try:
+            if not is_board_open(conn):
+                return jsonify({"error": "Q&A Board is currently paused by the Host."}), 403
+            count = conn.execute(
+                "SELECT COUNT(*) FROM posts WHERE device_token = ?", (token,)
+            ).fetchone()[0]
+            if count >= MAX_POSTS_PER_DEVICE:
+                return jsonify({
+                    "error": f"Limit reached ({MAX_POSTS_PER_DEVICE} posts per device)."
+                }), 429
+            status = "pending" if REQUIRE_APPROVAL else "approved"
+            conn.execute(
+                """INSERT INTO posts (device_token, pass_id, author, category, message, featured, status, created_at)
+                   VALUES (?, ?, ?, ?, ?, 0, ?, ?)""",
+                (token, pass_id, author, category, msg, status, time.strftime("%H:%M:%S")),
+            )
+            conn.commit()
+        finally:
+            conn.close()
 
     return jsonify({
         "status": status,
@@ -179,7 +187,6 @@ def add_post():
     }), 201
 
 
-# Public upvote spam disabled — highlighting is Host-only now
 @app.route("/posts/<int:post_id>/upvote", methods=["POST"])
 def upvote_disabled(post_id):
     return jsonify({"error": "Only the Host can highlight/feature posts."}), 403
@@ -190,12 +197,14 @@ def admin_posts():
     if not is_host(request):
         return jsonify({"error": "Unauthorized"}), 401
     conn = get_db()
-    pending = conn.execute(
-        """SELECT id, pass_id, author, category, message, featured, status, created_at
-           FROM posts WHERE status = 'pending' ORDER BY id ASC"""
-    ).fetchall()
-    open_flag = is_board_open(conn)
-    conn.close()
+    try:
+        pending = conn.execute(
+            """SELECT id, pass_id, author, category, message, featured, status, created_at
+               FROM posts WHERE status = 'pending' ORDER BY id ASC"""
+        ).fetchall()
+        open_flag = is_board_open(conn)
+    finally:
+        conn.close()
     return jsonify({
         "pending": [dict(r) for r in pending],
         "is_open": open_flag,
@@ -206,11 +215,14 @@ def admin_posts():
 def approve_post(post_id):
     if not is_host(request):
         return jsonify({"error": "Unauthorized"}), 401
-    conn = get_db()
-    cur = conn.execute("UPDATE posts SET status = 'approved' WHERE id = ?", (post_id,))
-    changed = cur.rowcount
-    conn.commit()
-    conn.close()
+    with DB_LOCK:
+        conn = get_db()
+        try:
+            cur = conn.execute("UPDATE posts SET status = 'approved' WHERE id = ?", (post_id,))
+            changed = cur.rowcount
+            conn.commit()
+        finally:
+            conn.close()
     if not changed:
         return jsonify({"error": "Post not found"}), 404
     return jsonify({"approved": post_id}), 200
@@ -220,15 +232,17 @@ def approve_post(post_id):
 def feature_post(post_id):
     if not is_host(request):
         return jsonify({"error": "Unauthorized"}), 401
-    conn = get_db()
-    row = conn.execute("SELECT featured FROM posts WHERE id = ?", (post_id,)).fetchone()
-    if not row:
-        conn.close()
-        return jsonify({"error": "Post not found"}), 404
-    new_val = 0 if row["featured"] else 1
-    conn.execute("UPDATE posts SET featured = ? WHERE id = ?", (new_val, post_id))
-    conn.commit()
-    conn.close()
+    with DB_LOCK:
+        conn = get_db()
+        try:
+            row = conn.execute("SELECT featured FROM posts WHERE id = ?", (post_id,)).fetchone()
+            if not row:
+                return jsonify({"error": "Post not found"}), 404
+            new_val = 0 if row["featured"] else 1
+            conn.execute("UPDATE posts SET featured = ? WHERE id = ?", (new_val, post_id))
+            conn.commit()
+        finally:
+            conn.close()
     return jsonify({"id": post_id, "featured": new_val}), 200
 
 
@@ -236,10 +250,13 @@ def feature_post(post_id):
 def delete_post(post_id):
     if not is_host(request):
         return jsonify({"error": "Unauthorized"}), 401
-    conn = get_db()
-    conn.execute("DELETE FROM posts WHERE id = ?", (post_id,))
-    conn.commit()
-    conn.close()
+    with DB_LOCK:
+        conn = get_db()
+        try:
+            conn.execute("DELETE FROM posts WHERE id = ?", (post_id,))
+            conn.commit()
+        finally:
+            conn.close()
     return jsonify({"deleted": post_id}), 200
 
 
@@ -247,13 +264,16 @@ def delete_post(post_id):
 def admin_toggle():
     if not is_host(request):
         return jsonify({"error": "Unauthorized"}), 401
-    conn = get_db()
-    new_val = "0" if is_board_open(conn) else "1"
-    conn.execute(
-        "INSERT OR REPLACE INTO settings (key, value) VALUES ('is_open', ?)", (new_val,)
-    )
-    conn.commit()
-    conn.close()
+    with DB_LOCK:
+        conn = get_db()
+        try:
+            new_val = "0" if is_board_open(conn) else "1"
+            conn.execute(
+                "INSERT OR REPLACE INTO settings (key, value) VALUES ('is_open', ?)", (new_val,)
+            )
+            conn.commit()
+        finally:
+            conn.close()
     return jsonify({"is_open": new_val == "1"}), 200
 
 
@@ -261,10 +281,13 @@ def admin_toggle():
 def admin_reset():
     if not is_host(request):
         return jsonify({"error": "Unauthorized"}), 401
-    conn = get_db()
-    conn.execute("DELETE FROM posts")
-    conn.commit()
-    conn.close()
+    with DB_LOCK:
+        conn = get_db()
+        try:
+            conn.execute("DELETE FROM posts")
+            conn.commit()
+        finally:
+            conn.close()
     return jsonify({"reset": True}), 200
 
 
