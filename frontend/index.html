@@ -2158,7 +2158,11 @@
         const timer = setTimeout(() => ctl.abort(), timeoutMs);
         const t0 = performance.now();
         try {
-          const res = await fetch(url, { ...opts, signal: ctl.signal });
+          const res = await fetch(url, {
+            ...opts,
+            cache: "no-store",
+            signal: ctl.signal,
+          });
           const ms = Math.round(performance.now() - t0);
           let data = {};
           try {
@@ -2373,12 +2377,24 @@
         )
           return;
         const headers = { "X-Host-Pin": hostPin };
-        await Promise.allSettled([
+        const results = await Promise.allSettled([
           api(`${VOTE_API}/admin/reset`, { method: "POST", headers }),
           api(`${WALL_API}/admin/reset`, { method: "POST", headers }),
           api(`${QUIZ_API}/admin/reset`, { method: "POST", headers }),
         ]);
-        toast("All demo data cleared.");
+        const services = ["Vote", "Wall", "Quiz"];
+        const failed = results
+          .map((r, i) =>
+            r.status === "fulfilled" && r.value && r.value.ok
+              ? null
+              : services[i],
+          )
+          .filter(Boolean);
+        if (!failed.length) {
+          toast("All demo data cleared.");
+        } else {
+          toast(`Reset failed: ${failed.join(", ")}.`);
+        }
         lastSig = { votes: "", posts: "", admin: "", lb: "" };
         checkQuizStatus();
         refreshAll(true);
@@ -2522,6 +2538,9 @@
         document.getElementById("wallStateBadge").style.display = modOpen.wall
           ? "none"
           : "inline-block";
+        document.getElementById("msgInput").disabled = !modOpen.wall;
+        document.querySelector('#panel-wall button[type="submit"]').disabled =
+          !modOpen.wall;
 
         const sig = JSON.stringify({ p: res.data.posts, h: Boolean(hostPin) });
         if (sig !== lastSig.posts) {
@@ -2823,6 +2842,7 @@
         document.getElementById("quizStateBadge").style.display = modOpen.quiz
           ? "none"
           : "inline-block";
+        document.getElementById("startQuizBtn").disabled = !modOpen.quiz;
 
         const sig = JSON.stringify({
           r: res.data.leaderboard,
@@ -2872,6 +2892,7 @@
             loadVotes(),
             loadPosts(),
             loadLeaderboard(),
+            !quizStarted ? checkQuizStatus() : Promise.resolve(),
           ]);
           document.getElementById("lastSyncText").textContent =
             `Last synced at ${new Date().toLocaleTimeString()} · Polling every 6s (pauses in background).`;
